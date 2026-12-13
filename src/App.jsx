@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import { Routes, Route } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -50,11 +50,7 @@ import Payments from "./pages/Mec-dashboard/Payments";
 import Schedule from "./pages/Mec-dashboard/Schedule";
 import { JobsProvider } from "./context/JobsContext";
 import Profile from "./pages/Mec-dashboard/Profile";
-<<<<<<< HEAD
 import MecSettings from "./pages/Mec-dashboard/MecSettings";
-=======
-import MecSettings from "./pages/Mec-dashboard/MecSettings"
->>>>>>> feature/dashboard
 import MecWallet from "./pages/Mec-dashboard/MecWallet";
 
 // ADMIN
@@ -103,30 +99,9 @@ const App = () => {
                     <Route path="/terms" element={<TermPage />} />
                     <Route path="/privacy" element={<PrivacyPage />} />
 
-<<<<<<< HEAD
                     {/* BOOKING */}
                     <Route path="/car-model" element={<CarModelPage />} />
                     <Route path="/booking/:step" element={<BookingPageA />} />
-=======
-          {/* USER DASHBOARD */}
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/book-service" element={<BookServicePage />} />
-          <Route path="/my-service" element={<MyServicePage />} />
-          <Route path="/service-history" element={<ServiceHistoryPage />} />
-          <Route path="/payment" element={<PaymentPage />} />
-          {/* Paystack returns here after a job card payment: /payment/verify?reference=... */}
-          <Route path="/payment/verify" element={<PaymentPage />} />
-          <Route path="/wallet" element={<CustomerWalletPage />} />
-          {/* Paystack returns here after a wallet top-up: /wallet/top-up/verify?reference=... */}
-          <Route path="/wallet/top-up/verify" element={<WalletTopUpVerifyPage />} />
-          <Route path="/notify" element={<NotificationPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/vehicles" element={<VechiclePage />} />         
-          <Route path="/payment-history" element={<PaymentHistoryPage />} />
-          <Route path="/settings" element={<UserSettingsPage />} />
-          {/* ONBOARDING */}
-          <Route path="/onboarding" element={<Onboarding />} />
->>>>>>> feature/dashboard
 
                     {/* USER DASHBOARD */}
                     <Route path="/dashboard" element={<DashboardPage />} />
@@ -185,7 +160,6 @@ const App = () => {
                         element={<MechanicApprovalPage />}
                     />
 
-<<<<<<< HEAD
                     {/* MEC DASHBOARD */}
                     <Route
                         path="/mec-dashboard"
@@ -264,60 +238,6 @@ const App = () => {
             </div>
         </QueryClientProvider>
     );
-=======
-          <Route
-            path="/mec-dashboard/mec-settings"
-            element={
-              <JobsProvider>
-                <MecSettings/>
-              </JobsProvider>
-            }
-          />
-          <Route
-            path="/mec-dashboard/completed-jobs"
-            element={
-              <JobsProvider>
-                <CompletedJobs />
-              </JobsProvider>
-            }
-          />
-          <Route
-            path="/mec-dashboard/mec-payments"
-            element={
-              <JobsProvider>
-                <Payments />
-              </JobsProvider>
-            }
-          />
-          <Route
-            path="/mec-dashboard/schedule"
-            element={
-              <JobsProvider>
-                <Schedule />
-              </JobsProvider>
-            }
-          />
-          <Route
-            path="/mec-dashboard/wallet"
-            element={
-              <JobsProvider>
-                <MecWallet />
-              </JobsProvider>
-            }
-          />
-           <Route
-            path="/mec-dashboard/profile"
-            element={
-              <JobsProvider>
-                <Profile />
-              </JobsProvider>
-            }
-          />
-        </Routes>
-      </div>
-    </QueryClientProvider>
-  );
->>>>>>> feature/dashboard
 };
 
 export default App;

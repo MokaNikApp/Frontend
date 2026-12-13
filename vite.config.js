@@ -16,7 +16,10 @@ export default defineConfig({
       filename: "firebase-messaging-sw.js",
       injectRegister: false,
       registerType: "autoUpdate",
-      injectManifest: { globPatterns: ["**/*.{js,css,html,png,svg,ico,webp,woff2}"] },
+      injectManifest: {
+        globPatterns: ["**/*.{js,css,html,png,svg,ico,webp,woff2}"],
+        maximumFileSizeToCacheInBytes: 15 * 1024 * 1024, // 15 MiB, lets the 10.7 MB bundle be precached
+      },
       manifest: {
         name: "Mokanik",
         short_name: "Mokanik",
@@ -37,5 +40,3 @@ export default defineConfig({
     }),
   ],
 });
-
-
