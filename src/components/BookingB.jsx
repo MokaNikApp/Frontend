@@ -1,51 +1,138 @@
-
-
-
-
-
-
-
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   HiArrowRight,
   HiArrowLeft,
-  HiOutlineClock,
-  HiOutlineLocationMarker,
+  HiCheck,
+  HiChevronDown,
+  HiOutlineBadgeCheck,
   HiOutlineBriefcase,
-  HiOutlinePhone,
+  HiOutlineClock,
+  HiOutlineCog,
   HiOutlineGlobe,
+  HiOutlineLocationMarker,
+  HiOutlineOfficeBuilding,
+  HiOutlinePhone,
   HiPlus,
   HiX,
 } from "react-icons/hi";
 import api from "../api/axios";
+import useOnboardingStatus from "../hooks/useOnboardingStatus";
 
 // ─── constants ────────────────────────────────────────────────────────────────
 const SPECIALIZATIONS = [
-  "Transmission Repair",
-  "Mechanical",
-  "Electrical",
-  "Plumbing",
-  "Painting",
-  "Carpentry",
-  "AC Repair",
-  "Body Work",
-  "Diagnostics",
-  "Suspension & Steering",
+  "Mechanic",
+  "Auto Electrician",
+  "Panel Beater",
+  "Car Spray Painter",
+  "Tyre Repairer (Vulcaniser)",
+  "Wheel Alignment Specialist",
+  "Car AC Repairer",
+  "Car Diagnostic Specialist",
+  "Car Glass Repairer",
+  "Car Upholstery Specialist",
+  "Car Servicing Specialist",
+  "Mobile Mechanic",
+  "Towing Service",
+  "Battery Dealer",
+  "Spare Parts Dealer",
+  "Car Accessories Dealer",
+  "Car Wash and Detailing",
+  "Car Key and Locksmith Specialist",
+  "Gearbox Repairer",
+  "Engine Repairer",
+  "Radiator Repairer",
+  "Brake Repairer",
+  "Suspension Repairer",
+  "Motorcycle Mechanic",
+  "Truck and Heavy-Duty Vehicle Mechanic",
 ];
 
-const BUSINESS_TYPES = [
-  { value: "sole_proprietorship", label: "Sole Proprietorship" },
-  { value: "llc", label: "LLC" },
-  { value: "corporation", label: "Corporation" },
-  { value: "partnership", label: "Partnership" },
+const DAYS = [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
 ];
-
-const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 
 const DEFAULT_HOURS = { open: "09:00", close: "18:00", enabled: true };
 
-// ─── small helpers ────────────────────────────────────────────────────────────
+// shared input styling so every field looks the same
+const inputBase =
+  "w-full rounded-xl border border-gray-300 bg-white px-3.5 py-3 text-sm text-gray-900 placeholder:text-gray-400 outline-none transition-all duration-200 focus:border-[#1D52AF] focus:ring-4 focus:ring-[#1D52AF]/10";
+
+// ─── small building blocks ────────────────────────────────────────────────────
+function Section({ icon: Icon, title, description, children }) {
+  return (
+    <section className="p-5 bg-white border border-gray-200 shadow-sm rounded-2xl sm:p-6">
+      <div className="flex items-start gap-3 mb-5">
+        <span className="flex items-center justify-center w-10 h-10 text-[#1D52AF] bg-blue-50 rounded-xl shrink-0">
+          <Icon size={20} />
+        </span>
+        <div>
+          <h3 className="text-base font-semibold text-gray-900">{title}</h3>
+          {description && (
+            <p className="mt-0.5 text-xs text-gray-500 sm:text-sm">
+              {description}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="space-y-5">{children}</div>
+    </section>
+  );
+}
+
+function Field({ label, hint, children }) {
+  return (
+    <div className="space-y-1.5">
+      <label className="block text-sm font-medium text-gray-700">{label}</label>
+      {children}
+      {hint && <p className="text-xs text-gray-500">{hint}</p>}
+    </div>
+  );
+}
+
+/* input with a leading icon and/or a trailing unit */
+function IconInput({ icon: Icon, suffix, className = "", ...props }) {
+  return (
+    <div className="relative">
+      {Icon && (
+        <Icon
+          className="absolute text-gray-400 -translate-y-1/2 pointer-events-none left-3.5 top-1/2"
+          size={18}
+        />
+      )}
+      <input
+        {...props}
+        className={`${inputBase} ${Icon ? "pl-10" : ""} ${suffix ? "pr-14" : ""} ${className}`}
+      />
+      {suffix && (
+        <span className="absolute text-xs font-medium text-gray-400 -translate-y-1/2 pointer-events-none right-3.5 top-1/2">
+          {suffix}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function Select({ children, ...props }) {
+  return (
+    <div className="relative">
+      <select {...props} className={`${inputBase} appearance-none pr-10`}>
+        {children}
+      </select>
+      <HiChevronDown
+        className="absolute text-gray-400 -translate-y-1/2 pointer-events-none right-3.5 top-1/2"
+        size={18}
+      />
+    </div>
+  );
+}
+
 function TagInput({ value, onChange, placeholder }) {
   const [input, setInput] = useState("");
 
@@ -60,7 +147,7 @@ function TagInput({ value, onChange, placeholder }) {
   const remove = (item) => onChange(value.filter((v) => v !== item));
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <div className="flex gap-2">
         <input
           type="text"
@@ -68,14 +155,15 @@ function TagInput({ value, onChange, placeholder }) {
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), add())}
           placeholder={placeholder}
-          className="flex-1 p-2 sm:p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D52AF] text-sm"
+          className={inputBase}
         />
         <button
           type="button"
           onClick={add}
-          className="px-3 py-2 bg-[#1D52AF] text-white rounded-lg hover:bg-blue-700 flex items-center gap-1 text-sm"
+          aria-label="Add"
+          className="flex items-center justify-center px-4 text-white transition-all bg-[#1D52AF] rounded-xl hover:bg-blue-800 active:scale-95"
         >
-          <HiPlus />
+          <HiPlus size={18} />
         </button>
       </div>
       {value.length > 0 && (
@@ -83,13 +171,14 @@ function TagInput({ value, onChange, placeholder }) {
           {value.map((item) => (
             <span
               key={item}
-              className="flex items-center gap-1 px-2 py-1 text-xs bg-blue-100 text-[#1D52AF] rounded-full font-medium"
+              className="inline-flex items-center gap-1.5 py-1.5 pl-3 pr-2 text-xs font-medium text-[#1D52AF] bg-blue-50 border border-blue-100 rounded-full"
             >
               {item}
               <button
                 type="button"
                 onClick={() => remove(item)}
-                className="hover:text-red-500 transition-colors"
+                aria-label={`Remove ${item}`}
+                className="p-0.5 rounded-full hover:bg-blue-100 hover:text-red-500 transition-colors"
               >
                 <HiX size={12} />
               </button>
@@ -101,85 +190,136 @@ function TagInput({ value, onChange, placeholder }) {
   );
 }
 
-function MultiSelect({ options, value, onChange, placeholder }) {
+function MultiSelect({ options, value, onChange }) {
   const toggle = (opt) =>
-    onChange(value.includes(opt) ? value.filter((v) => v !== opt) : [...value, opt]);
+    onChange(
+      value.includes(opt) ? value.filter((v) => v !== opt) : [...value, opt],
+    );
 
   return (
     <div className="flex flex-wrap gap-2">
-      {options.map((opt) => (
-        <button
-          key={opt}
-          type="button"
-          onClick={() => toggle(opt)}
-          className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
-            value.includes(opt)
-              ? "bg-[#1D52AF] text-white border-[#1D52AF]"
-              : "bg-white text-gray-600 border-gray-300 hover:border-[#1D52AF]"
-          }`}
-        >
-          {opt}
-        </button>
-      ))}
+      {options.map((opt) => {
+        const active = value.includes(opt);
+        return (
+          <button
+            key={opt}
+            type="button"
+            onClick={() => toggle(opt)}
+            aria-pressed={active}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-all duration-200 active:scale-95 ${
+              active
+                ? "bg-[#1D52AF] text-white border-[#1D52AF] shadow-sm"
+                : "bg-white text-gray-600 border-gray-300 hover:border-[#1D52AF] hover:text-[#1D52AF]"
+            }`}
+          >
+            {active && <HiCheck size={13} />}
+            {opt}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
-// ─── section wrapper ──────────────────────────────────────────────────────────
-function Section({ title, children }) {
+function Switch({ checked, onChange, label }) {
   return (
-    <div className="space-y-4">
-      <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wide border-b border-gray-200 pb-2">
-        {title}
-      </h3>
-      {children}
-    </div>
-  );
-}
-
-function Field({ label, hint, children }) {
-  return (
-    <div className="space-y-1">
-      <label className="block text-xs font-semibold text-gray-700 sm:text-sm">{label}</label>
-      {children}
-      {hint && <p className="text-xs text-gray-500">{hint}</p>}
-    </div>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onChange}
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D52AF] focus-visible:ring-offset-2 ${
+        checked ? "bg-[#1D52AF]" : "bg-gray-300"
+      }`}
+    >
+      <span
+        className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform duration-200 ${
+          checked ? "translate-x-[22px]" : "translate-x-0.5"
+        }`}
+      />
+    </button>
   );
 }
 
 // ─── main component ───────────────────────────────────────────────────────────
 const BookingB = ({ currentStep = 2, totalSteps = 4 }) => {
   const navigate = useNavigate();
-  const progressPercentage = (currentStep / totalSteps) * 100;
 
   // ── form state ──
   const [form, setForm] = useState({
     yearsOfExperience: "",
     workshopName: "",
     primarySpecialization: "",
-    serviceAreas: [],           // array of strings
+    serviceAreas: [], // array of strings
     secondarySpecializations: [],
     serviceRadius: "",
     yearsInBusiness: "",
     businessPhoneNumber: "",
-    businessType: "",
     taxId: "",
     certifications: [],
-    insuranceProvider: "",
-    insurancePolicyNumber: "",
     website: "",
     description: "",
   });
 
   const [businessHours, setBusinessHours] = useState(
-    Object.fromEntries(DAYS.map((d) => [d, { ...DEFAULT_HOURS }]))
+    Object.fromEntries(DAYS.map((d) => [d, { ...DEFAULT_HOURS }])),
   );
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const set = (key) => (val) =>
-    setForm((prev) => ({ ...prev, [key]: val }));
+  // ── Coming back later? Pre-fill whatever was already saved ──
+  const { data: onboarding } = useOnboardingStatus();
+  const prefilled = useRef(false);
+
+  useEffect(() => {
+    const pd = onboarding?.review?.professionalDetails;
+    if (!pd || prefilled.current) return;
+    prefilled.current = true;
+
+    const str = (v) => (v === undefined || v === null ? "" : String(v));
+    const list = (v) => (Array.isArray(v) ? v : []);
+
+    // only fill fields the provider has not typed into yet
+    setForm((prev) => ({
+      ...prev,
+      yearsOfExperience: prev.yearsOfExperience || str(pd.yearsOfExperience),
+      yearsInBusiness: prev.yearsInBusiness || str(pd.yearsInBusiness),
+      workshopName: prev.workshopName || str(pd.workshopName),
+      primarySpecialization:
+        prev.primarySpecialization || str(pd.specialization ?? pd.primarySpecialization),
+      secondarySpecializations: prev.secondarySpecializations.length
+        ? prev.secondarySpecializations
+        : list(pd.secondarySpecializations),
+      serviceAreas: prev.serviceAreas.length ? prev.serviceAreas : list(pd.serviceAreas),
+      serviceRadius: prev.serviceRadius || str(pd.serviceRadius),
+      businessPhoneNumber: prev.businessPhoneNumber || str(pd.businessPhoneNumber),
+      taxId: prev.taxId || str(pd.taxId),
+      certifications: prev.certifications.length ? prev.certifications : list(pd.certifications),
+      website: prev.website || str(pd.website),
+      description: prev.description || str(pd.description),
+    }));
+
+    // business hours are saved as { monday: "09:00-18:00", ... }
+    const saved = pd.businessHours;
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+      const parsed = {};
+      let found = false;
+      DAYS.forEach((d) => {
+        const m = /^(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})$/.exec(String(saved[d] ?? ""));
+        if (m) {
+          found = true;
+          parsed[d] = { open: m[1], close: m[2], enabled: true };
+        } else {
+          parsed[d] = { ...DEFAULT_HOURS, enabled: false };
+        }
+      });
+      if (found) setBusinessHours(parsed);
+    }
+  }, [onboarding]);
+
+  const set = (key) => (val) => setForm((prev) => ({ ...prev, [key]: val }));
 
   const setField = (key) => (e) =>
     setForm((prev) => ({ ...prev, [key]: e.target.value }));
@@ -196,13 +336,24 @@ const BookingB = ({ currentStep = 2, totalSteps = 4 }) => {
       [day]: { ...prev[day], enabled: !prev[day].enabled },
     }));
 
+  // copy Monday's opening and closing time to every day
+  const applyMondayToAll = () =>
+    setBusinessHours((prev) =>
+      Object.fromEntries(
+        DAYS.map((d) => [
+          d,
+          { ...prev[d], open: prev.monday.open, close: prev.monday.close },
+        ]),
+      ),
+    );
+
   // build the business-hours payload the backend expects
   const buildHoursPayload = () =>
     Object.fromEntries(
       DAYS.filter((d) => businessHours[d].enabled).map((d) => [
         d,
         `${businessHours[d].open}-${businessHours[d].close}`,
-      ])
+      ]),
     );
 
   // ── api call ──
@@ -221,11 +372,8 @@ const BookingB = ({ currentStep = 2, totalSteps = 4 }) => {
       yearsInBusiness: Number(form.yearsInBusiness),
       businessHours: buildHoursPayload(),
       businessPhoneNumber: form.businessPhoneNumber,
-      businessType: form.businessType,
       taxId: form.taxId || undefined,
       certifications: form.certifications,
-      insuranceProvider: form.insuranceProvider || undefined,
-      insurancePolicyNumber: form.insurancePolicyNumber || undefined,
       website: form.website || undefined,
       description: form.description,
     };
@@ -235,7 +383,9 @@ const BookingB = ({ currentStep = 2, totalSteps = 4 }) => {
       navigate(`/booking/${currentStep + 1}`);
     } catch (err) {
       const message =
-        err?.response?.data?.message || err.message || "Something went wrong. Please try again.";
+        err?.response?.data?.message ||
+        err.message ||
+        "Something went wrong. Please try again.";
       setError(message);
     } finally {
       setIsLoading(false);
@@ -246,333 +396,357 @@ const BookingB = ({ currentStep = 2, totalSteps = 4 }) => {
 
   // ─── render ──────────────────────────────────────────────────────────────────
   return (
-    <div className="max-w-xl mx-auto p-4 sm:max-w-3xl sm:p-6 bg-white rounded-xl shadow-md space-y-6">
-      {/* ── header ── */}
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-semibold text-gray-700 sm:text-base">
-          Step {currentStep}: Professional Details
-        </p>
-        <p className="text-sm text-gray-500">
-          {currentStep}/{totalSteps}
-        </p>
-      </div>
-
-      {/* ── progress ── */}
-      <div className="w-full h-2 bg-gray-200 rounded-full">
-        <div
-          className="bg-[#1D52AF] h-2 rounded-full transition-all duration-500"
-          style={{ width: `${progressPercentage}%` }}
-        />
-      </div>
-      <p className="text-xs text-gray-500 -mt-4">Onboarding Progress</p>
-
-      {/* ── intro ── */}
-      <div>
-        <h2 className="text-base font-semibold sm:text-lg">Professional Details</h2>
-        <p className="text-xs text-gray-600 sm:text-sm mt-1">
-          Tell us about your expertise and service location to help us match you with the right jobs.
-        </p>
-      </div>
-
-      {/* ── error banner ── */}
-      {error && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-600 flex items-start gap-2">
-          <HiX className="mt-0.5 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
-
-      <form onSubmit={handleNext} className="space-y-8">
-        {/* ════════════════════════ 1. EXPERIENCE ════════════════════════ */}
-        <Section title="Experience">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Years of Experience *">
-              <input
-                type="number"
-                min="0"
-                value={form.yearsOfExperience}
-                onChange={setField("yearsOfExperience")}
-                required
-                className="w-full p-2 sm:p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D52AF] text-sm"
-                placeholder="e.g. 6"
-              />
-            </Field>
-
-            <Field label="Years in Business *">
-              <input
-                type="number"
-                min="0"
-                value={form.yearsInBusiness}
-                onChange={setField("yearsInBusiness")}
-                required
-                className="w-full p-2 sm:p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D52AF] text-sm"
-                placeholder="e.g. 4"
-              />
-            </Field>
+    <div className="min-h-screen px-3 py-6 bg-gradient-to-br from-gray-100 via-white to-blue-50 sm:px-6 sm:py-10">
+      <div className="w-full max-w-3xl mx-auto">
+        {/* ── header ── */}
+        <header className="mb-6">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-semibold tracking-wider text-[#1D52AF] uppercase">
+              Step {currentStep} of {totalSteps}
+            </span>
+            <span className="text-xs text-gray-500">Onboarding progress</span>
           </div>
 
-          <Field label="Description *" hint="Briefly describe your services and expertise.">
-            <textarea
-              value={form.description}
-              onChange={setField("description")}
-              required
-              rows={3}
-              className="w-full p-2 sm:p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D52AF] text-sm resize-none"
-              placeholder="Quality auto repairs with 6 years experience..."
-            />
-          </Field>
-        </Section>
+          {/* segmented progress */}
+          <div className="flex gap-1.5 mb-6">
+            {Array.from({ length: totalSteps }).map((_, i) => (
+              <div
+                key={i}
+                className={`h-1.5 flex-1 rounded-full transition-colors duration-500 ${
+                  i < currentStep ? "bg-[#1D52AF]" : "bg-gray-200"
+                }`}
+              />
+            ))}
+          </div>
 
-        {/* ════════════════════════ 2. SPECIALIZATION ════════════════════════ */}
-        <Section title="Specialization">
-          <Field label="Primary Specialization *">
-            <select
-              value={form.primarySpecialization}
-              onChange={setField("primarySpecialization")}
-              required
-              className="w-full p-2 sm:p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D52AF] text-sm"
-            >
-              <option value="" disabled>Select primary specialization</option>
-              {SPECIALIZATIONS.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-          </Field>
+          <h1 className="text-2xl font-bold text-gray-900 sm:text-2xl">
+            Professional Details
+          </h1>
+          <p className="mt-1.5 text-sm text-gray-600 sm:text-base">
+            Tell us about your expertise and service location so we can match
+            you with the right jobs.
+          </p>
+        </header>
 
-          <Field
-            label="Secondary Specializations"
-            hint="Select all that apply."
+        {/* ── error banner ── */}
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-3 p-4 mb-5 text-sm text-red-700 border border-red-200 bg-red-50 rounded-xl"
           >
-            <MultiSelect
-              options={SPECIALIZATIONS.filter((s) => s !== form.primarySpecialization)}
-              value={form.secondarySpecializations}
-              onChange={set("secondarySpecializations")}
-            />
-          </Field>
+            <HiX className="mt-0.5 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
 
-          <Field label="Certifications" hint="Press Enter or click + to add each certification.">
-            <TagInput
-              value={form.certifications}
-              onChange={set("certifications")}
-              placeholder="e.g. ASE Certified"
-            />
-          </Field>
-        </Section>
+        <form onSubmit={handleNext} className="space-y-5">
+          {/* ═════════════════ 1. EXPERIENCE ═════════════════ */}
+          <Section
+            icon={HiOutlineBadgeCheck}
+            title="Experience"
+            description="How long you have been doing this work."
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="Years of Experience *">
+                <IconInput
+                  type="number"
+                  min="0"
+                  value={form.yearsOfExperience}
+                  onChange={setField("yearsOfExperience")}
+                  required
+                  suffix="years"
+                  placeholder="e.g. 6"
+                />
+              </Field>
 
-        {/* ════════════════════════ 3. BUSINESS INFO ════════════════════════ */}
-        <Section title="Business Information">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Workshop Name (Optional)">
-              <div className="relative">
-                <HiOutlineBriefcase className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
+              <Field label="Years in Business *">
+                <IconInput
+                  type="number"
+                  min="0"
+                  value={form.yearsInBusiness}
+                  onChange={setField("yearsInBusiness")}
+                  required
+                  suffix="years"
+                  placeholder="e.g. 4"
+                />
+              </Field>
+            </div>
+
+            <Field
+              label="About Your Business *"
+              hint="Briefly describe your services and expertise."
+            >
+              <textarea
+                value={form.description}
+                onChange={setField("description")}
+                required
+                rows={4}
+                className={`${inputBase} resize-none`}
+                placeholder="Quality auto repairs with 6 years experience..."
+              />
+            </Field>
+          </Section>
+
+          {/* ═════════════════ 2. SPECIALIZATION ═════════════════ */}
+          <Section
+            icon={HiOutlineCog}
+            title="Specialization"
+            description="Choose your main trade, then add any others you offer."
+          >
+            <Field label="Primary Specialization *">
+              <Select
+                value={form.primarySpecialization}
+                onChange={setField("primarySpecialization")}
+                required
+              >
+                <option value="" disabled>
+                  Select primary specialization
+                </option>
+                {SPECIALIZATIONS.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+
+            <Field
+              label={`Secondary Specializations${
+                form.secondarySpecializations.length
+                  ? ` (${form.secondarySpecializations.length} selected)`
+                  : ""
+              }`}
+              hint="Select all that apply."
+            >
+              <MultiSelect
+                options={SPECIALIZATIONS.filter(
+                  (s) => s !== form.primarySpecialization,
+                )}
+                value={form.secondarySpecializations}
+                onChange={set("secondarySpecializations")}
+              />
+            </Field>
+
+            <Field
+              label="Certifications"
+              hint="Press Enter or click + to add each certification."
+            >
+              <TagInput
+                value={form.certifications}
+                onChange={set("certifications")}
+                placeholder="e.g. ASE Certified"
+              />
+            </Field>
+          </Section>
+
+          {/* ═════════════════ 3. BUSINESS INFO ═════════════════ */}
+          <Section
+            icon={HiOutlineOfficeBuilding}
+            title="Business Information"
+            description="How customers can find and contact you."
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Field label="Workshop Name (Optional)">
+                <IconInput
+                  icon={HiOutlineBriefcase}
                   type="text"
                   value={form.workshopName}
                   onChange={setField("workshopName")}
-                  className="w-full pl-9 p-2 sm:p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D52AF] text-sm"
                   placeholder="Acme Auto Repair"
                 />
-              </div>
-            </Field>
+              </Field>
 
-            <Field label="Business Type *">
-              <select
-                value={form.businessType}
-                onChange={setField("businessType")}
-                required
-                className="w-full p-2 sm:p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D52AF] text-sm"
-              >
-                <option value="" disabled>Select type</option>
-                {BUSINESS_TYPES.map(({ value, label }) => (
-                  <option key={value} value={value}>{label}</option>
-                ))}
-              </select>
-            </Field>
-
-            <Field label="Business Phone *">
-              <div className="relative">
-                <HiOutlinePhone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
+              <Field label="Business Phone *">
+                <IconInput
+                  icon={HiOutlinePhone}
                   type="tel"
                   value={form.businessPhoneNumber}
                   onChange={setField("businessPhoneNumber")}
                   required
-                  className="w-full pl-9 p-2 sm:p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D52AF] text-sm"
                   placeholder="+234 xxx xxx xxxx"
                 />
-              </div>
-            </Field>
+              </Field>
 
-            <Field label="Website (Optional)">
-              <div className="relative">
-                <HiOutlineGlobe className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
+              <Field label="Website (Optional)">
+                <IconInput
+                  icon={HiOutlineGlobe}
                   type="url"
                   value={form.website}
                   onChange={setField("website")}
-                  className="w-full pl-9 p-2 sm:p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D52AF] text-sm"
                   placeholder="https://yourbusiness.com"
                 />
-              </div>
-            </Field>
+              </Field>
 
-            <Field label="Tax ID (Optional)">
-              <input
-                type="text"
-                value={form.taxId}
-                onChange={setField("taxId")}
-                className="w-full p-2 sm:p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D52AF] text-sm"
-                placeholder="12-3456789"
-              />
-            </Field>
-          </div>
-        </Section>
-
-        {/* ════════════════════════ 4. INSURANCE ════════════════════════ */}
-        <Section title="Insurance (Optional)">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Field label="Insurance Provider">
-              <input
-                type="text"
-                value={form.insuranceProvider}
-                onChange={setField("insuranceProvider")}
-                className="w-full p-2 sm:p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D52AF] text-sm"
-                placeholder="e.g. Allstate"
-              />
-            </Field>
-
-            <Field label="Policy Number">
-              <input
-                type="text"
-                value={form.insurancePolicyNumber}
-                onChange={setField("insurancePolicyNumber")}
-                className="w-full p-2 sm:p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D52AF] text-sm"
-                placeholder="e.g. POL123456"
-              />
-            </Field>
-          </div>
-        </Section>
-
-        {/* ════════════════════════ 5. SERVICE AREA ════════════════════════ */}
-        <Section title="Service Area">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="sm:col-span-2">
-              <Field
-                label="Service Cities / Areas *"
-                hint="Press Enter or click + to add each area."
-              >
-                <TagInput
-                  value={form.serviceAreas}
-                  onChange={set("serviceAreas")}
-                  placeholder="e.g. Ikeja"
+              <Field label="Tax ID (Optional)">
+                <IconInput
+                  type="text"
+                  value={form.taxId}
+                  onChange={setField("taxId")}
+                  placeholder="12-3456789"
                 />
               </Field>
-              {form.serviceAreas.length === 0 && (
-                <p className="text-xs text-red-400 mt-1">At least one service area is required.</p>
-              )}
             </div>
+          </Section>
 
-            <Field label="Service Radius (km) *">
-              <div className="relative">
-                <HiOutlineLocationMarker className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                <input
+          {/* ═════════════════ 4. SERVICE AREA ═════════════════ */}
+          <Section
+            icon={HiOutlineLocationMarker}
+            title="Service Area"
+            description="Where you are available to work."
+          >
+            <Field
+              label="Service Cities / Areas *"
+              hint="Press Enter or click + to add each area."
+            >
+              <TagInput
+                value={form.serviceAreas}
+                onChange={set("serviceAreas")}
+                placeholder="e.g. Ikeja"
+              />
+              {form.serviceAreas.length === 0 && (
+                <p className="mt-1.5 text-xs text-red-500">
+                  At least one service area is required.
+                </p>
+              )}
+            </Field>
+
+            <div className="sm:max-w-xs">
+              <Field label="Service Radius *">
+                <IconInput
+                  icon={HiOutlineLocationMarker}
                   type="number"
                   min="1"
                   value={form.serviceRadius}
                   onChange={setField("serviceRadius")}
                   required
-                  className="w-full pl-9 p-2 sm:p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#1D52AF] text-sm"
+                  suffix="km"
                   placeholder="e.g. 25"
                 />
-              </div>
-            </Field>
-          </div>
-        </Section>
+              </Field>
+            </div>
+          </Section>
 
-        {/* ════════════════════════ 6. BUSINESS HOURS ════════════════════════ */}
-        <Section title="Business Hours">
-          <div className="space-y-2">
-            {DAYS.map((day) => {
-              const h = businessHours[day];
-              return (
-                <div
-                  key={day}
-                  className={`grid grid-cols-[auto_1fr] sm:grid-cols-[140px_1fr] items-center gap-3 p-3 rounded-lg border transition-colors ${
-                    h.enabled ? "border-blue-200 bg-blue-50/40" : "border-gray-200 bg-gray-50"
-                  }`}
-                >
-                  {/* day toggle */}
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => toggleDay(day)}
-                      className={`relative w-9 h-5 rounded-full transition-colors ${
-                        h.enabled ? "bg-[#1D52AF]" : "bg-gray-300"
-                      }`}
-                    >
+          {/* ═════════════════ 5. BUSINESS HOURS ═════════════════ */}
+          <Section
+            icon={HiOutlineClock}
+            title="Business Hours"
+            description="Switch off the days you are closed."
+          >
+            <div className="flex justify-end -mt-2">
+              <button
+                type="button"
+                onClick={applyMondayToAll}
+                className="text-xs font-semibold text-[#1D52AF] hover:underline"
+              >
+                Apply Monday's hours to all days
+              </button>
+            </div>
+
+            <div className="overflow-hidden border border-gray-200 divide-y divide-gray-100 rounded-xl">
+              {DAYS.map((day) => {
+                const h = businessHours[day];
+                const dayLabel = day.charAt(0).toUpperCase() + day.slice(1);
+                return (
+                  <div
+                    key={day}
+                    className={`flex flex-col gap-2 px-4 py-3 transition-colors sm:flex-row sm:items-center sm:gap-4 ${
+                      h.enabled ? "bg-white" : "bg-gray-50"
+                    }`}
+                  >
+                    {/* day + switch */}
+                    <div className="flex items-center justify-between sm:w-44 sm:shrink-0">
+                      <div className="flex items-center gap-3">
+                        <Switch
+                          checked={h.enabled}
+                          onChange={() => toggleDay(day)}
+                          label={`${dayLabel} open`}
+                        />
+                        <span
+                          className={`text-sm font-medium ${
+                            h.enabled ? "text-gray-800" : "text-gray-400"
+                          }`}
+                        >
+                          {dayLabel}
+                        </span>
+                      </div>
                       <span
-                        className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${
-                          h.enabled ? "translate-x-4" : "translate-x-0.5"
+                        className={`text-xs font-medium sm:hidden ${
+                          h.enabled ? "text-emerald-600" : "text-gray-400"
                         }`}
-                      />
-                    </button>
-                    <span className="text-xs font-semibold text-gray-700 capitalize min-w-[60px]">
-                      {day.slice(0, 3).toUpperCase()}
-                    </span>
-                  </div>
-
-                  {/* time range */}
-                  {h.enabled ? (
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="time"
-                        value={h.open}
-                        onChange={(e) => updateHour(day, "open", e.target.value)}
-                        className="flex-1 p-1.5 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#1D52AF]"
-                      />
-                      <span className="text-gray-400 text-xs">to</span>
-                      <input
-                        type="time"
-                        value={h.close}
-                        onChange={(e) => updateHour(day, "close", e.target.value)}
-                        className="flex-1 p-1.5 border border-gray-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-[#1D52AF]"
-                      />
+                      >
+                        {h.enabled ? "Open" : "Closed"}
+                      </span>
                     </div>
-                  ) : (
-                    <span className="text-xs text-gray-400 italic">Closed</span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </Section>
 
-        {/* ════════════════════════ ACTIONS ════════════════════════ */}
-        <div className="flex flex-col gap-2 pt-2 sm:flex-row sm:gap-4">
-          <button
-            type="button"
-            onClick={handleBack}
-            disabled={isLoading}
-            className="flex-1 p-3 text-white bg-gray-400 rounded-lg hover:bg-gray-500 flex items-center justify-center gap-2 disabled:opacity-50"
-          >
-            <HiArrowLeft /> Back
-          </button>
-          <button
-            type="submit"
-            disabled={isLoading || form.serviceAreas.length === 0}
-            className="flex-1 p-3 text-white bg-[#1D52AF] rounded-lg hover:bg-blue-700 flex items-center justify-center gap-2 disabled:opacity-60 transition-colors"
-          >
-            {isLoading ? (
-              <>
-                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                Saving…
-              </>
-            ) : (
-              <>Next Step <HiArrowRight /></>
-            )}
-          </button>
-        </div>
-      </form>
+                    {/* time range */}
+                    {h.enabled ? (
+                      <div className="flex items-center gap-2 sm:flex-1 sm:min-w-0">
+                        <input
+                          type="time"
+                          value={h.open}
+                          onChange={(e) =>
+                            updateHour(day, "open", e.target.value)
+                          }
+                          aria-label={`${dayLabel} opening time`}
+                          className="flex-1 min-w-0 px-3 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 outline-none rounded-lg focus:border-[#1D52AF] focus:ring-4 focus:ring-[#1D52AF]/10"
+                        />
+                        <span className="px-1 text-xs font-medium text-gray-400 shrink-0">
+                          to
+                        </span>
+                        <input
+                          type="time"
+                          value={h.close}
+                          onChange={(e) =>
+                            updateHour(day, "close", e.target.value)
+                          }
+                          aria-label={`${dayLabel} closing time`}
+                          className="flex-1 min-w-0 px-3 py-2.5 text-sm text-gray-900 bg-white border border-gray-300 outline-none rounded-lg focus:border-[#1D52AF] focus:ring-4 focus:ring-[#1D52AF]/10"
+                        />
+                      </div>
+                    ) : (
+                      <span className="hidden text-sm text-gray-400 sm:block">
+                        Closed
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </Section>
+
+          {/* ═════════════════ ACTIONS (sticky) ═════════════════ */}
+          <div className="sticky bottom-0 z-10 flex flex-col-reverse gap-3 px-4 py-4 -mx-3 border-t border-gray-200 bg-white/90 backdrop-blur sm:mx-0 sm:flex-row sm:rounded-2xl sm:border sm:shadow-lg">
+            <button
+              type="button"
+              onClick={handleBack}
+              disabled={isLoading}
+              className="flex items-center justify-center flex-1 basis-0 gap-2 px-4 py-3 text-sm font-semibold text-gray-700 transition-all bg-white border border-gray-300 rounded-xl hover:bg-gray-50 active:scale-[0.98] disabled:opacity-50"
+            >
+              <HiArrowLeft /> Back
+            </button>
+            <button
+              type="submit"
+              disabled={
+                isLoading ||
+                form.serviceAreas.length === 0 ||
+                !DAYS.some((d) => businessHours[d].enabled)
+              }
+              className="flex items-center justify-center flex-1 basis-0 gap-2 px-4 py-3 text-sm font-semibold text-white transition-all bg-[#1D52AF] rounded-xl shadow-sm hover:bg-blue-800 hover:shadow-md active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {isLoading ? (
+                <>
+                  <span className="w-4 h-4 border-2 border-white rounded-full border-t-transparent animate-spin" />
+                  Saving…
+                </>
+              ) : (
+                <>
+                  Next Step <HiArrowRight />
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 };

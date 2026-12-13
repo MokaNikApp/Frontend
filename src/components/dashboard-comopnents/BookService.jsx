@@ -91,10 +91,8 @@ const BookService = () => {
         ]);
         const servicesData = servicesRes.data?.data || servicesRes.data || [];
         const vehiclesData = vehiclesRes.data?.data || vehiclesRes.data || [];
-        if (!Array.isArray(servicesData))
-          throw new Error("Invalid services response format");
-        if (!Array.isArray(vehiclesData))
-          throw new Error("Invalid vehicles response format");
+        if (!Array.isArray(servicesData)) throw new Error("Invalid services response format");
+        if (!Array.isArray(vehiclesData)) throw new Error("Invalid vehicles response format");
         if (isMounted) {
           setServices(servicesData);
           setVehicles(vehiclesData);
@@ -102,10 +100,7 @@ const BookService = () => {
         }
       } catch (err) {
         if (isMounted) {
-          const msg =
-            err.response?.data?.message ||
-            err.message ||
-            "Failed to load data.";
+          const msg = err.response?.data?.message || err.message || "Failed to load data.";
           setError(msg);
           toast.error(msg);
         }
@@ -114,65 +109,42 @@ const BookService = () => {
       }
     };
     fetchData();
-    return () => {
-      isMounted = false;
-    };
+    return () => { isMounted = false; };
   }, []);
 
-  const times = [
-    "09:00am",
-    "11:00am",
-    "01:00pm",
-    "03:00pm",
-    "05:00pm",
-    "07:00pm",
-  ];
+  const times = ["09:00am", "11:00am", "01:00pm", "03:00pm", "05:00pm", "07:00pm"];
 
   const toggleService = (id) =>
     setSelectedServices((prev) =>
-      prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id],
+      prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]
     );
 
-  const getSelectedServicesData = () =>
-    services.filter((s) => selectedServices.includes(s.id));
-  const getSelectedVehicle = () =>
-    vehicles.find((v) => v.id === selectedVehicleId);
+  const getSelectedServicesData = () => services.filter((s) => selectedServices.includes(s.id));
+  const getSelectedVehicle = () => vehicles.find((v) => v.id === selectedVehicleId);
 
   const formatDate = (d) => {
     if (!d) return null;
     return new Date(d + "T00:00:00").toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
+      month: "short", day: "numeric", year: "numeric",
     });
   };
 
-  const subtotal = getSelectedServicesData().reduce(
-    (s, i) => s + parseFloat(i.price || 0),
-    0,
-  );
+  const subtotal = getSelectedServicesData().reduce((s, i) => s + parseFloat(i.price || 0), 0);
   const serviceFee = subtotal > 0 ? 10.0 : 0;
-  const tax =
-    subtotal > 0 ? Math.round((subtotal + serviceFee) * 0.05 * 100) / 100 : 0;
+  const tax = subtotal > 0 ? Math.round((subtotal + serviceFee) * 0.05 * 100) / 100 : 0;
   const total = subtotal + serviceFee + tax;
 
   // ── Per-step validation ──────────────────────────────────────
   const stepValidity = {
     vehicle: !!selectedVehicleId,
     services: selectedServices.length > 0,
-    location:
-      serviceAddress.trim() && serviceCity.trim() && serviceState.trim(),
+    location: serviceAddress.trim() && serviceCity.trim() && serviceState.trim(),
     schedule: !!selectedDate && !!selectedTime,
     review: true,
   };
 
   const isStepComplete = (key) => !!stepValidity[key];
-  const allRequiredComplete = [
-    "vehicle",
-    "services",
-    "location",
-    "schedule",
-  ].every(isStepComplete);
+  const allRequiredComplete = ["vehicle", "services", "location", "schedule"].every(isStepComplete);
 
   const goToStep = (idx) => {
     if (idx <= currentStep) {
@@ -184,9 +156,7 @@ const BookService = () => {
     const blocked = stepsBetween.find((k) => !isStepComplete(k));
     if (blocked) {
       setAttemptedNext(true);
-      toast.warning(
-        `Please complete "${STEPS.find((s) => s.key === blocked).label}" first.`,
-      );
+      toast.warning(`Please complete "${STEPS.find((s) => s.key === blocked).label}" first.`);
       return;
     }
     setCurrentStep(idx);
@@ -213,13 +183,11 @@ const BookService = () => {
   const showFieldError = (condition) => attemptedNext && !condition;
 
   const handleConfirmBooking = async () => {
-    if (selectedServices.length === 0)
-      return toast.warning("Please select at least one service.");
+    if (selectedServices.length === 0) return toast.warning("Please select at least one service.");
     if (!selectedDate) return toast.warning("Please select a date.");
     if (!selectedTime) return toast.warning("Please select a time slot.");
     if (!selectedVehicleId) return toast.warning("Please select a vehicle.");
-    if (!serviceAddress.trim())
-      return toast.warning("Please enter a street address.");
+    if (!serviceAddress.trim()) return toast.warning("Please enter a street address.");
     if (!serviceCity.trim()) return toast.warning("Please enter a city.");
     if (!serviceState.trim()) return toast.warning("Please enter a state.");
 
@@ -245,24 +213,20 @@ const BookService = () => {
       setBookingLoading(true);
       const response = await api.post("/bookings", bookingPayload);
       const bookingData = response.data?.data || response.data;
-
-      toast.success(
-        "🎉 Booking submitted! Finding the best mechanic for you...",
-      );
-
+      console.log("[BookService] Booking response:", bookingData);
+      console.log("[BookService] booking id:", bookingData?.id, "| jobId:", bookingData?.jobId ?? bookingData?.job?.id);
+      
+      toast.success("Booking submitted! Finding the best mechanic for you...");
+      
       // Redirect to My Services with success flag
-      setTimeout(
-        () =>
-          navigate("/my-service", {
-            state: {
-              bookingSuccess: true,
-              booking: bookingData,
-              message:
-                "Your booking is being matched with a mechanic. You'll be notified once assigned.",
-            },
-          }),
-        1500,
-      );
+      setTimeout(() => navigate("/my-service", { 
+        state: { 
+          bookingSuccess: true, 
+          booking: bookingData,
+          message: "Your booking is being matched with a mechanic. You'll be notified once assigned."
+        } 
+      }), 1500);
+      
     } catch (err) {
       const message =
         err.response?.data?.message ||
@@ -276,10 +240,10 @@ const BookService = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 flex items-center justify-center">
+      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#1D52AF] mx-auto mb-4" />
-          <p className="text-gray-600 font-medium">Loading...</p>
+          <p className="font-medium text-gray-600">Loading...</p>
         </div>
       </div>
     );
@@ -287,13 +251,11 @@ const BookService = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50 flex items-center justify-center p-6">
-        <div className="text-center max-w-md">
-          <div className="bg-red-50 border border-red-200 rounded-lg p-6 mb-4">
-            <p className="text-red-700 font-semibold mb-2">
-              Error Loading Data
-            </p>
-            <p className="text-red-600 text-sm">{error}</p>
+      <div className="flex items-center justify-center min-h-screen p-6 bg-gradient-to-br from-slate-50 via-white to-slate-50">
+        <div className="max-w-md text-center">
+          <div className="p-6 mb-4 border border-red-200 rounded-lg bg-red-50">
+            <p className="mb-2 font-semibold text-red-700">Error Loading Data</p>
+            <p className="text-sm text-red-600">{error}</p>
           </div>
           <button
             onClick={() => window.location.reload()}
@@ -310,15 +272,7 @@ const BookService = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50">
-      <ToastContainer
-        position="top-right"
-        autoClose={4000}
-        hideProgressBar={false}
-        newestOnTop
-        closeOnClick
-        pauseOnHover
-        theme="light"
-      />
+      <ToastContainer position="top-right" autoClose={4000} hideProgressBar={false} newestOnTop closeOnClick pauseOnHover theme="light" />
 
       <style>{`
         @keyframes slideInUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
@@ -358,18 +312,15 @@ const BookService = () => {
         .field-error-text { color:#ef4444; font-size:0.75rem; margin-top:4px; font-weight:500; }
       `}</style>
 
-      <div className="max-w-6xl mx-auto p-6">
+      <div className="max-w-6xl p-6 mx-auto">
+
         {/* ── Progress Stepper ── */}
         <div className="mb-8">
           <div className="flex items-center justify-between max-w-2xl mx-auto">
             {STEPS.map((step, idx) => {
               const complete = isStepComplete(step.key) && idx !== currentStep;
               const active = idx === currentStep;
-              const reachable =
-                idx <= currentStep ||
-                ["vehicle", "services", "location", "schedule"]
-                  .slice(0, idx)
-                  .every(isStepComplete);
+              const reachable = idx <= currentStep || ["vehicle", "services", "location", "schedule"].slice(0, idx).every(isStepComplete);
               return (
                 <React.Fragment key={step.key}>
                   <button
@@ -382,22 +333,18 @@ const BookService = () => {
                         active
                           ? "bg-[#1D52AF] border-[#1D52AF] text-white shadow-lg shadow-blue-200"
                           : complete
-                            ? "bg-[#1D52AF] border-[#1D52AF] text-white"
-                            : "bg-white border-gray-200 text-gray-400"
+                          ? "bg-[#1D52AF] border-[#1D52AF] text-white"
+                          : "bg-white border-gray-200 text-gray-400"
                       } ${reachable ? "cursor-pointer" : "cursor-not-allowed opacity-60"}`}
                     >
                       {complete ? <HiCheck className="text-base" /> : idx + 1}
                     </div>
-                    <span
-                      className={`text-xs font-semibold hidden sm:block ${active ? "text-[#1D52AF]" : "text-gray-400"}`}
-                    >
+                    <span className={`text-xs font-semibold hidden sm:block ${active ? "text-[#1D52AF]" : "text-gray-400"}`}>
                       {step.label}
                     </span>
                   </button>
                   {idx < STEPS.length - 1 && (
-                    <div
-                      className={`flex-1 h-0.5 mx-1 sm:mx-2 ${idx < currentStep ? "bg-[#1D52AF]" : "bg-gray-200"}`}
-                    />
+                    <div className={`flex-1 h-0.5 mx-1 sm:mx-2 ${idx < currentStep ? "bg-[#1D52AF]" : "bg-gray-200"}`} />
                   )}
                 </React.Fragment>
               );
@@ -405,33 +352,28 @@ const BookService = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+        <div className="grid items-start grid-cols-1 gap-6 lg:grid-cols-3">
+
           {/* ── Left Column — Active Step ── */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="space-y-6 lg:col-span-2">
+
             {/* STEP 1: Vehicle */}
             {currentKey === "vehicle" && (
-              <div className="card-base rounded-xl p-6 animate-fade-in">
+              <div className="p-6 card-base rounded-xl animate-fade-in">
                 <div className="flex items-center gap-2 mb-5">
-                  <div className="bg-blue-50 p-2 rounded-lg">
-                    <HiOutlineTruck className="text-[#1D52AF] text-lg" />
-                  </div>
+                  <div className="p-2 rounded-lg bg-blue-50"><HiOutlineTruck className="text-[#1D52AF] text-lg" /></div>
                   <div>
-                    <h3 className="text-base font-bold text-gray-900">
-                      Your Vehicle
-                    </h3>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      Which vehicle needs service?
-                    </p>
+                    <h3 className="text-base font-bold text-gray-900">Your Vehicle</h3>
+                    <p className="text-xs text-gray-500 mt-0.5">Which vehicle needs service?</p>
                   </div>
                 </div>
 
                 {vehicles.length === 0 ? (
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-sm text-yellow-800">
-                    No vehicles found on your account. Add a vehicle before
-                    booking a service.
+                  <div className="p-4 text-sm text-yellow-800 border border-yellow-200 rounded-lg bg-yellow-50">
+                    No vehicles found on your account. Add a vehicle before booking a service.
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {vehicles.map((v) => (
                       <button
                         key={v.id}
@@ -442,12 +384,8 @@ const BookService = () => {
                             : "border-gray-100 hover:border-blue-200"
                         }`}
                       >
-                        <p className="font-semibold text-sm text-gray-900">
-                          {v.year} {v.brand} {v.model}
-                        </p>
-                        <p className="text-xs text-gray-500 mt-1">
-                          {v.color} · {v.plateNumber}
-                        </p>
+                        <p className="text-sm font-semibold text-gray-900">{v.year} {v.brand} {v.model}</p>
+                        <p className="mt-1 text-xs text-gray-500">{v.color} · {v.plateNumber}</p>
                       </button>
                     ))}
                   </div>
@@ -457,23 +395,17 @@ const BookService = () => {
 
             {/* STEP 2: Services */}
             {currentKey === "services" && (
-              <div className="animate-fade-in space-y-4">
+              <div className="space-y-4 animate-fade-in">
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900">
-                    Select Service
-                  </h2>
-                  <p className="text-sm text-gray-500 mt-1">
-                    Choose one or more services for your vehicle
-                  </p>
+                  <h2 className="text-xl font-bold text-gray-900">Select Service</h2>
+                  <p className="mt-1 text-sm text-gray-500">Choose one or more services for your vehicle</p>
                 </div>
                 {services.length === 0 ? (
-                  <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-center">
-                    <p className="text-sm text-yellow-800">
-                      No services available at the moment.
-                    </p>
+                  <div className="p-4 text-center border border-yellow-200 rounded-lg bg-yellow-50">
+                    <p className="text-sm text-yellow-800">No services available at the moment.</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                     {services.map((service) => (
                       <button
                         key={service.id}
@@ -486,18 +418,12 @@ const BookService = () => {
                       >
                         <div>{getServiceIcon(service.category)}</div>
                         <div>
-                          <p className="font-semibold text-sm leading-snug">
-                            {service.name}
-                          </p>
-                          <p
-                            className={`text-xs mt-1 ${selectedServices.includes(service.id) ? "text-blue-100" : "text-gray-400"}`}
-                          >
+                          <p className="text-sm font-semibold leading-snug">{service.name}</p>
+                          <p className={`text-xs mt-1 ${selectedServices.includes(service.id) ? "text-blue-100" : "text-gray-400"}`}>
                             ${parseFloat(service.price || 0).toFixed(2)}
                           </p>
                           {service.estimatedDurationMinutes && (
-                            <p
-                              className={`text-xs mt-0.5 ${selectedServices.includes(service.id) ? "text-blue-100" : "text-gray-400"}`}
-                            >
+                            <p className={`text-xs mt-0.5 ${selectedServices.includes(service.id) ? "text-blue-100" : "text-gray-400"}`}>
                               {service.estimatedDurationMinutes} min
                             </p>
                           )}
@@ -507,34 +433,26 @@ const BookService = () => {
                   </div>
                 )}
                 {showFieldError(stepValidity.services) && (
-                  <p className="field-error-text">
-                    Select at least one service to continue.
-                  </p>
+                  <p className="field-error-text">Select at least one service to continue.</p>
                 )}
               </div>
             )}
 
             {/* STEP 3: Location */}
             {currentKey === "location" && (
-              <div className="card-base rounded-xl p-6 animate-fade-in">
+              <div className="p-6 card-base rounded-xl animate-fade-in">
                 <div className="flex items-center gap-2 mb-5">
-                  <div className="bg-blue-50 p-2 rounded-lg">
+                  <div className="p-2 rounded-lg bg-blue-50">
                     <HiLocationMarker className="text-[#1D52AF] text-lg" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-gray-900">
-                      Service Location
-                    </h3>
-                    <p className="text-xs text-gray-500 mt-0.5">
-                      Where should the mechanic come?
-                    </p>
+                    <h3 className="text-base font-bold text-gray-900">Service Location</h3>
+                    <p className="text-xs text-gray-500 mt-0.5">Where should the mechanic come?</p>
                   </div>
                 </div>
 
                 <div className="mb-4">
-                  <label className="form-label">
-                    Street Address <span className="text-red-400">*</span>
-                  </label>
+                  <label className="form-label">Street Address <span className="text-red-400">*</span></label>
                   <input
                     type="text"
                     value={serviceAddress}
@@ -543,18 +461,12 @@ const BookService = () => {
                     placeholder="e.g. 123 Main Street"
                     className={`form-input ${showFieldError(serviceAddress.trim()) ? "field-error" : ""}`}
                   />
-                  {showFieldError(serviceAddress.trim()) && (
-                    <p className="field-error-text">
-                      Street address is required.
-                    </p>
-                  )}
+                  {showFieldError(serviceAddress.trim()) && <p className="field-error-text">Street address is required.</p>}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <div className="grid grid-cols-1 gap-4 mb-4 sm:grid-cols-2">
                   <div>
-                    <label className="form-label">
-                      City <span className="text-red-400">*</span>
-                    </label>
+                    <label className="form-label">City <span className="text-red-400">*</span></label>
                     <input
                       type="text"
                       value={serviceCity}
@@ -562,14 +474,10 @@ const BookService = () => {
                       placeholder="e.g. Ibadan"
                       className={`form-input ${showFieldError(serviceCity.trim()) ? "field-error" : ""}`}
                     />
-                    {showFieldError(serviceCity.trim()) && (
-                      <p className="field-error-text">City is required.</p>
-                    )}
+                    {showFieldError(serviceCity.trim()) && <p className="field-error-text">City is required.</p>}
                   </div>
                   <div>
-                    <label className="form-label">
-                      State <span className="text-red-400">*</span>
-                    </label>
+                    <label className="form-label">State <span className="text-red-400">*</span></label>
                     <input
                       type="text"
                       value={serviceState}
@@ -577,9 +485,7 @@ const BookService = () => {
                       placeholder="e.g. Oyo"
                       className={`form-input ${showFieldError(serviceState.trim()) ? "field-error" : ""}`}
                     />
-                    {showFieldError(serviceState.trim()) && (
-                      <p className="field-error-text">State is required.</p>
-                    )}
+                    {showFieldError(serviceState.trim()) && <p className="field-error-text">State is required.</p>}
                   </div>
                 </div>
 
@@ -596,12 +502,10 @@ const BookService = () => {
                 </div>
 
                 {(serviceAddress || serviceCity || serviceState) && (
-                  <div className="mt-4 flex items-start gap-2 bg-blue-50 border border-blue-100 rounded-lg px-4 py-3">
+                  <div className="flex items-start gap-2 px-4 py-3 mt-4 border border-blue-100 rounded-lg bg-blue-50">
                     <HiLocationMarker className="text-[#1D52AF] mt-0.5 flex-shrink-0" />
                     <p className="text-sm text-[#1D52AF] font-medium">
-                      {[serviceAddress, serviceCity, serviceState, serviceZip]
-                        .filter(Boolean)
-                        .join(", ")}
+                      {[serviceAddress, serviceCity, serviceState, serviceZip].filter(Boolean).join(", ")}
                     </p>
                   </div>
                 )}
@@ -610,20 +514,16 @@ const BookService = () => {
 
             {/* STEP 4: Schedule */}
             {currentKey === "schedule" && (
-              <div className="card-base p-6 rounded-xl animate-fade-in">
+              <div className="p-6 card-base rounded-xl animate-fade-in">
                 <div className="flex items-center gap-2 mb-5">
-                  <div className="bg-blue-50 p-2 rounded-lg">
+                  <div className="p-2 rounded-lg bg-blue-50">
                     <HiCalendar className="text-[#1D52AF] text-lg" />
                   </div>
-                  <h3 className="text-base font-bold text-gray-900">
-                    Schedule
-                  </h3>
+                  <h3 className="text-base font-bold text-gray-900">Schedule</h3>
                 </div>
 
                 <div className="mb-5">
-                  <label className="form-label">
-                    Select Date <span className="text-red-400">*</span>
-                  </label>
+                  <label className="form-label">Select Date <span className="text-red-400">*</span></label>
                   <input
                     type="date"
                     value={selectedDate || ""}
@@ -631,109 +531,80 @@ const BookService = () => {
                     min={new Date().toISOString().split("T")[0]}
                     className={`form-input ${showFieldError(!!selectedDate) ? "field-error" : ""}`}
                   />
-                  {showFieldError(!!selectedDate) && (
-                    <p className="field-error-text">Please pick a date.</p>
-                  )}
+                  {showFieldError(!!selectedDate) && <p className="field-error-text">Please pick a date.</p>}
                 </div>
 
                 <div>
-                  <label className="form-label">
-                    Preferred Time <span className="text-red-400">*</span>
-                  </label>
-                  <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 mt-1">
+                  <label className="form-label">Preferred Time <span className="text-red-400">*</span></label>
+                  <div className="grid grid-cols-3 gap-2 mt-1 sm:grid-cols-6">
                     {times.map((time, idx) => (
                       <button
                         key={idx}
                         onClick={() => setSelectedTime(time)}
                         className={`time-slot border-2 rounded-lg py-2.5 text-xs font-semibold ${
-                          selectedTime === time
-                            ? "selected"
-                            : "bg-white text-gray-600 border-gray-200"
+                          selectedTime === time ? "selected" : "bg-white text-gray-600 border-gray-200"
                         }`}
                       >
                         {time}
                       </button>
                     ))}
                   </div>
-                  {showFieldError(!!selectedTime) && (
-                    <p className="field-error-text">Please pick a time.</p>
-                  )}
+                  {showFieldError(!!selectedTime) && <p className="field-error-text">Please pick a time.</p>}
                 </div>
               </div>
             )}
 
             {/* STEP 5: Review */}
             {currentKey === "review" && (
-              <div className="card-base rounded-xl p-6 animate-fade-in space-y-5">
-                <h3 className="text-base font-bold text-gray-900">
-                  Review your booking
-                </h3>
+              <div className="p-6 space-y-5 card-base rounded-xl animate-fade-in">
+                <h3 className="text-base font-bold text-gray-900">Review your booking</h3>
 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-3">
+                  <div className="flex items-center justify-between px-4 py-3 rounded-lg bg-gray-50">
                     <span className="text-sm text-gray-500">Vehicle</span>
                     <span className="text-sm font-semibold text-gray-900">
-                      {getSelectedVehicle()
-                        ? `${getSelectedVehicle().year} ${getSelectedVehicle().brand} ${getSelectedVehicle().model}`
-                        : "—"}
+                      {getSelectedVehicle() ? `${getSelectedVehicle().year} ${getSelectedVehicle().brand} ${getSelectedVehicle().model}` : "—"}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-3">
+                  <div className="flex items-center justify-between px-4 py-3 rounded-lg bg-gray-50">
                     <span className="text-sm text-gray-500">Location</span>
                     <span className="text-sm font-semibold text-gray-900 text-right max-w-[60%]">
-                      {[serviceAddress, serviceCity, serviceState, serviceZip]
-                        .filter(Boolean)
-                        .join(", ")}
+                      {[serviceAddress, serviceCity, serviceState, serviceZip].filter(Boolean).join(", ")}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between bg-gray-50 rounded-lg px-4 py-3">
+                  <div className="flex items-center justify-between px-4 py-3 rounded-lg bg-gray-50">
                     <span className="text-sm text-gray-500">Date & Time</span>
-                    <span className="text-sm font-semibold text-gray-900">
-                      {formatDate(selectedDate)} · {selectedTime}
-                    </span>
+                    <span className="text-sm font-semibold text-gray-900">{formatDate(selectedDate)} · {selectedTime}</span>
                   </div>
                 </div>
 
                 <div>
-                  <p className="summary-label mb-3">
-                    Services ({selectedServices.length})
-                  </p>
+                  <p className="mb-3 summary-label">Services ({selectedServices.length})</p>
                   <div className="space-y-2">
                     {getSelectedServicesData().map((s) => (
-                      <div
-                        key={s.id}
-                        className="flex items-center justify-between bg-blue-50 rounded-lg px-3 py-2.5"
-                      >
-                        <span className="text-sm font-semibold text-gray-800">
-                          {s.name}
-                        </span>
-                        <span className="text-sm font-bold text-[#1D52AF]">
-                          ${parseFloat(s.price || 0).toFixed(2)}
-                        </span>
+                      <div key={s.id} className="flex items-center justify-between bg-blue-50 rounded-lg px-3 py-2.5">
+                        <span className="text-sm font-semibold text-gray-800">{s.name}</span>
+                        <span className="text-sm font-bold text-[#1D52AF]">${parseFloat(s.price || 0).toFixed(2)}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 {/* What Happens Next - Added */}
-                <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 flex items-start gap-3">
+                <div className="flex items-start gap-3 p-4 border border-blue-100 rounded-lg bg-blue-50">
                   <HiOutlineInformationCircle className="text-[#1D52AF] text-lg flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-sm font-semibold text-[#1D52AF]">
-                      What happens next?
-                    </p>
-                    <p className="text-xs text-blue-700 mt-1 leading-relaxed">
-                      After confirming, we'll match you with a verified mechanic
-                      near {serviceCity || "your location"}. You'll get a
-                      notification once a mechanic accepts your booking. This
-                      usually takes a few minutes.
+                    <p className="text-sm font-semibold text-[#1D52AF]">What happens next?</p>
+                    <p className="mt-1 text-xs leading-relaxed text-blue-700">
+                      After confirming, we'll match you with a verified mechanic near {serviceCity || 'your location'}. 
+                      You'll get a notification once a mechanic accepts your booking. 
+                      This usually takes a few minutes.
                     </p>
                   </div>
                 </div>
 
                 <p className="text-xs text-gray-400">
-                  Everything look right? Confirm below to lock in your booking.
-                  You can still edit any step using the progress bar above.
+                  Everything look right? Confirm below to lock in your booking. You can still edit any step using the progress bar above.
                 </p>
               </div>
             )}
@@ -771,7 +642,7 @@ const BookService = () => {
                 >
                   {bookingLoading ? (
                     <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" />
+                      <div className="w-4 h-4 border-b-2 border-white rounded-full animate-spin" />
                       Processing...
                     </>
                   ) : (
@@ -784,41 +655,25 @@ const BookService = () => {
 
           {/* ── Right Column — Persistent Summary ── */}
           <div className="animate-slide-in-down">
-            <div
-              className="card-base rounded-xl p-6 sticky top-6 overflow-y-auto"
-              style={{ maxHeight: "calc(100vh - 48px)" }}
-            >
+            <div className="sticky p-6 overflow-y-auto card-base rounded-xl top-6" style={{ maxHeight: "calc(100vh - 48px)" }}>
+
               <div className="bg-gradient-to-br from-[#1D52AF] to-[#1645a0] text-white p-5 rounded-xl mb-6 shadow-lg">
                 <p className="text-lg font-bold">Booking Summary</p>
-                <p className="text-xs opacity-70 mt-1">
-                  Step {currentStep + 1} of {STEPS.length}
-                </p>
+                <p className="mt-1 text-xs opacity-70">Step {currentStep + 1} of {STEPS.length}</p>
               </div>
 
               {/* Checklist */}
-              <div className="space-y-2 mb-5">
+              <div className="mb-5 space-y-2">
                 {STEPS.filter((s) => s.key !== "review").map((s) => (
                   <div key={s.key} className="flex items-center gap-2 text-sm">
                     <div
                       className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${
-                        isStepComplete(s.key)
-                          ? "bg-green-100 text-green-600"
-                          : "bg-gray-100 text-gray-400"
+                        isStepComplete(s.key) ? "bg-green-100 text-green-600" : "bg-gray-100 text-gray-400"
                       }`}
                     >
-                      {isStepComplete(s.key) ? (
-                        <HiCheck className="text-xs" />
-                      ) : (
-                        <span className="text-[10px]">○</span>
-                      )}
+                      {isStepComplete(s.key) ? <HiCheck className="text-xs" /> : <span className="text-[10px]">○</span>}
                     </div>
-                    <span
-                      className={
-                        isStepComplete(s.key)
-                          ? "text-gray-700 font-medium"
-                          : "text-gray-400"
-                      }
-                    >
+                    <span className={isStepComplete(s.key) ? "text-gray-700 font-medium" : "text-gray-400"}>
                       {s.label}
                     </span>
                   </div>
@@ -827,30 +682,19 @@ const BookService = () => {
 
               <div className="space-y-4">
                 <div className="summary-row">
-                  <div className="summary-icon">
-                    <HiLocationMarker className="text-[#1D52AF]" />
-                  </div>
+                  <div className="summary-icon"><HiLocationMarker className="text-[#1D52AF]" /></div>
                   <div>
                     <p className="summary-label">Location</p>
                     <p className="summary-value">
                       {serviceAddress || serviceCity || serviceState
-                        ? [
-                            serviceAddress,
-                            serviceCity,
-                            serviceState,
-                            serviceZip,
-                          ]
-                            .filter(Boolean)
-                            .join(", ")
+                        ? [serviceAddress, serviceCity, serviceState, serviceZip].filter(Boolean).join(", ")
                         : "Not entered"}
                     </p>
                   </div>
                 </div>
 
                 <div className="summary-row">
-                  <div className="summary-icon">
-                    <span className="text-base">🚗</span>
-                  </div>
+                  <div className="summary-icon"><span className="text-base">🚗</span></div>
                   <div>
                     <p className="summary-label">Vehicle</p>
                     <p className="summary-value">
@@ -862,46 +706,29 @@ const BookService = () => {
                 </div>
 
                 <div className="summary-row">
-                  <div className="summary-icon">
-                    <HiCalendar className="text-[#1D52AF]" />
-                  </div>
+                  <div className="summary-icon"><HiCalendar className="text-[#1D52AF]" /></div>
                   <div>
                     <p className="summary-label">Date</p>
-                    <p className="summary-value">
-                      {selectedDate ? formatDate(selectedDate) : "Not selected"}
-                    </p>
+                    <p className="summary-value">{selectedDate ? formatDate(selectedDate) : "Not selected"}</p>
                   </div>
                 </div>
 
                 <div className="summary-row">
-                  <div className="summary-icon">
-                    <HiClock className="text-[#1D52AF]" />
-                  </div>
+                  <div className="summary-icon"><HiClock className="text-[#1D52AF]" /></div>
                   <div>
                     <p className="summary-label">Time</p>
-                    <p className="summary-value">
-                      {selectedTime || "Not selected"}
-                    </p>
+                    <p className="summary-value">{selectedTime || "Not selected"}</p>
                   </div>
                 </div>
 
                 {getSelectedServicesData().length > 0 && (
                   <div className="pb-4 border-b border-gray-100">
-                    <p className="summary-label mb-3">
-                      Services ({selectedServices.length})
-                    </p>
+                    <p className="mb-3 summary-label">Services ({selectedServices.length})</p>
                     <div className="space-y-2">
                       {getSelectedServicesData().map((s) => (
-                        <div
-                          key={s.id}
-                          className="flex items-center justify-between bg-blue-50 rounded-lg px-3 py-2.5"
-                        >
-                          <span className="text-sm font-semibold text-gray-800">
-                            {s.name}
-                          </span>
-                          <span className="text-sm font-bold text-[#1D52AF]">
-                            ${parseFloat(s.price || 0).toFixed(2)}
-                          </span>
+                        <div key={s.id} className="flex items-center justify-between bg-blue-50 rounded-lg px-3 py-2.5">
+                          <span className="text-sm font-semibold text-gray-800">{s.name}</span>
+                          <span className="text-sm font-bold text-[#1D52AF]">${parseFloat(s.price || 0).toFixed(2)}</span>
                         </div>
                       ))}
                     </div>
@@ -913,35 +740,26 @@ const BookService = () => {
                     <div className="space-y-2.5 text-sm pb-4 border-b border-gray-100">
                       <div className="flex justify-between">
                         <span className="text-gray-500">Subtotal</span>
-                        <span className="font-semibold text-gray-900">
-                          ${subtotal.toFixed(2)}
-                        </span>
+                        <span className="font-semibold text-gray-900">${subtotal.toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-gray-500">Service Fee</span>
-                        <span className="font-semibold text-gray-900">
-                          ${serviceFee.toFixed(2)}
-                        </span>
+                        <span className="font-semibold text-gray-900">${serviceFee.toFixed(2)}</span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-gray-500">Tax (5%)</span>
-                        <span className="font-semibold text-gray-900">
-                          ${tax.toFixed(2)}
-                        </span>
+                        <span className="font-semibold text-gray-900">${tax.toFixed(2)}</span>
                       </div>
                     </div>
-                    <div className="flex justify-between items-center py-3 border-b border-gray-100">
+                    <div className="flex items-center justify-between py-3 border-b border-gray-100">
                       <span className="font-bold text-gray-900">Total</span>
-                      <span className="text-2xl font-bold text-[#1D52AF]">
-                        ${total.toFixed(2)}
-                      </span>
+                      <span className="text-2xl font-bold text-[#1D52AF]">${total.toFixed(2)}</span>
                     </div>
                   </>
                 )}
 
-                <p className="text-xs text-gray-400 text-center leading-relaxed">
-                  By confirming, you agree to MokaNik's Terms of Service and
-                  Privacy Policy. Cancellation is free up to 24h before.
+                <p className="text-xs leading-relaxed text-center text-gray-400">
+                  By confirming, you agree to MokaNik's Terms of Service and Privacy Policy. Cancellation is free up to 24h before.
                 </p>
               </div>
             </div>
@@ -953,3 +771,9 @@ const BookService = () => {
 };
 
 export default BookService;
+
+
+
+
+
+

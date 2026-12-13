@@ -16,17 +16,9 @@ export default function Home() {
       <NavBarr />
 
       <div className="">
-
-          <div>
+        <div>
           <Hero />
-           </div>
-        
-
-          
-
-        {/* <div>
-          <ServicesSection />
-        </div> */}
+        </div>
 
         <div>
           <HowItWorks />
@@ -48,11 +40,9 @@ export default function Home() {
           <FAQ />
         </div>
 
-       <div>
+        <div>
           <Stats />
-          </div>
-      
-
+        </div>
       </div>
 
       <Footer />

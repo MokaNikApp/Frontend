@@ -4157,6 +4157,7 @@
 
 
 
+import useOnlineStatus from "../../hooks/useOnlineStatus";
 import React, { useState, useEffect, useMemo } from "react";
 import {
   X,
@@ -4359,7 +4360,7 @@ function EmptyState({ message, submessage }) {
 
 export default function ScheduleView() {
   const [isOpen, setIsOpen] = useState(false);
-  const [isOnline, setIsOnline] = useState(true);
+  const [isOnline, setIsOnline] = useOnlineStatus();
   const [viewMode, setViewMode] = useState("Week");
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showDetails, setShowDetails] = useState(true);

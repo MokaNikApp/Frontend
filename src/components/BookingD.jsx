@@ -17,6 +17,7 @@ import {
   HiExclamationCircle,
 } from "react-icons/hi";
 import api from "../api/axios";
+import { markOnboardingSubmitted } from "../hooks/useOnboardingStatus";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -167,6 +168,7 @@ const BookingD = ({ currentStep = 4, totalSteps = 5 }) => {
     try {
       setSubmitting(true);
       await api.post("/provider/onboarding/submit", payload);
+      markOnboardingSubmitted();
       toast.success("Application submitted successfully!");
       setTimeout(() => navigate(`/booking/${currentStep + 1}`), 1500);
     } catch (err) {
@@ -407,4 +409,4 @@ const BookingD = ({ currentStep = 4, totalSteps = 5 }) => {
   );
 };
 
-export default BookingD;
+export default BookingD;

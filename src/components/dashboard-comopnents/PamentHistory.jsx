@@ -61,8 +61,7 @@ const statusConfig = {
   },
 };
 
-const getStatusStyle = (status) =>
-  statusConfig[status] || statusConfig.pending;
+const getStatusStyle = (status) => statusConfig[status] || statusConfig.pending;
 
 /* ═══════════════════════════════════════════════════════════════
    UTILITY HELPERS
@@ -113,7 +112,16 @@ const timeAgo = (dateString) => {
 /* ═══════════════════════════════════════════════════════════════
    STAT CARD COMPONENT
    ═══════════════════════════════════════════════════════════════ */
-const StatCard = ({ title, value, subtitle, icon: Icon, trend, trendUp, accentColor, delay }) => (
+const StatCard = ({
+  title,
+  value,
+  subtitle,
+  icon: Icon,
+  trend,
+  trendUp,
+  accentColor,
+  delay,
+}) => (
   <div
     className="relative overflow-hidden rounded-2xl bg-white border border-gray-100 p-6 shadow-sm hover:shadow-md transition-all duration-300 group"
     style={{ animationDelay: `${delay}ms` }}
@@ -127,17 +135,21 @@ const StatCard = ({ title, value, subtitle, icon: Icon, trend, trendUp, accentCo
         <h3 className="text-2xl font-bold text-gray-900 tracking-tight">
           {value}
         </h3>
-        {subtitle && (
-          <p className="text-xs text-gray-500 mt-1">{subtitle}</p>
-        )}
+        {subtitle && <p className="text-xs text-gray-500 mt-1">{subtitle}</p>}
         {trend && (
-          <div className={`flex items-center gap-1 mt-2 text-xs font-medium ${trendUp ? "text-emerald-600" : "text-red-500"}`}>
-            <MdOutlineTrendingUp className={`w-3.5 h-3.5 ${trendUp ? "" : "rotate-180"}`} />
+          <div
+            className={`flex items-center gap-1 mt-2 text-xs font-medium ${trendUp ? "text-emerald-600" : "text-red-500"}`}
+          >
+            <MdOutlineTrendingUp
+              className={`w-3.5 h-3.5 ${trendUp ? "" : "rotate-180"}`}
+            />
             {trend}
           </div>
         )}
       </div>
-      <div className={`flex items-center justify-center w-12 h-12 rounded-xl ${accentColor.replace("bg-", "bg-opacity-10 bg-")} text-gray-700 group-hover:scale-110 transition-transform duration-300`}>
+      <div
+        className={`flex items-center justify-center w-12 h-12 rounded-xl ${accentColor.replace("bg-", "bg-opacity-10 bg-")} text-gray-700 group-hover:scale-110 transition-transform duration-300`}
+      >
         <Icon className="w-6 h-6 text-gray-600" />
       </div>
     </div>
@@ -152,12 +164,14 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
   const StatusIcon = status.icon;
 
   // Calculate fee percentages for visual bars
-  const providerPercent = payment.totalAmount > 0 
-    ? Math.round((payment.providerFee / payment.totalAmount) * 100) 
-    : 0;
-  const platformPercent = payment.totalAmount > 0 
-    ? Math.round((payment.platformFee / payment.totalAmount) * 100) 
-    : 0;
+  const providerPercent =
+    payment.totalAmount > 0
+      ? Math.round((payment.providerFee / payment.totalAmount) * 100)
+      : 0;
+  const platformPercent =
+    payment.totalAmount > 0
+      ? Math.round((payment.platformFee / payment.totalAmount) * 100)
+      : 0;
 
   return (
     <>
@@ -178,7 +192,9 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
                 {payment.reference}
               </p>
               <p className="text-xs text-gray-500 mt-0.5">
-                Job ID: {payment.jobId.slice(0, 8)}...
+                {payment.jobId
+                  ? `Job ID: ${payment.jobId.slice(0, 8)}...`
+                  : "Wallet top-up"}
               </p>
             </div>
           </div>
@@ -196,7 +212,9 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
 
         {/* Status */}
         <td className="px-6 py-4">
-          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${status.chipBg} ${status.chipText} border ${status.border}`}>
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ${status.chipBg} ${status.chipText} border ${status.border}`}
+          >
             <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
             {status.label}
           </span>
@@ -253,19 +271,27 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
                   <div className="space-y-2">
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-500">Payment ID</span>
-                      <span className="font-mono text-xs text-gray-700 bg-white px-2 py-0.5 rounded border">{payment.id.slice(0, 8)}...</span>
+                      <span className="font-mono text-xs text-gray-700 bg-white px-2 py-0.5 rounded border">
+                        {payment.id.slice(0, 8)}...
+                      </span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-500">Reference</span>
-                      <span className="font-mono text-xs text-gray-700">{payment.reference}</span>
+                      <span className="font-mono text-xs text-gray-700">
+                        {payment.reference}
+                      </span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-500">Job ID</span>
-                      <span className="font-mono text-xs text-gray-700">{payment.jobId}</span>
+                      <span className="font-mono text-xs text-gray-700">
+                        {payment.jobId || "Wallet top-up (no job)"}
+                      </span>
                     </div>
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-500">Status</span>
-                      <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${status.chipBg} ${status.chipText}`}>
+                      <span
+                        className={`text-xs font-semibold px-2 py-0.5 rounded-full ${status.chipBg} ${status.chipText}`}
+                      >
                         {status.label}
                       </span>
                     </div>
@@ -285,11 +311,17 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
                           <MdOutlineLocalAtm className="w-4 h-4 text-[#1C52AF]" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-gray-900">Total Amount</p>
-                          <p className="text-[10px] text-gray-400">What the customer paid</p>
+                          <p className="text-sm font-medium text-gray-900">
+                            Total Amount
+                          </p>
+                          <p className="text-[10px] text-gray-400">
+                            What the customer paid
+                          </p>
                         </div>
                       </div>
-                      <span className="text-lg font-bold text-gray-900">{formatCurrency(payment.totalAmount)}</span>
+                      <span className="text-lg font-bold text-gray-900">
+                        {formatCurrency(payment.totalAmount)}
+                      </span>
                     </div>
 
                     <div className="w-full h-px bg-gray-100" />
@@ -302,11 +334,17 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
                             <MdOutlineAccountBalance className="w-4 h-4 text-emerald-600" />
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-gray-700">Provider Fee</p>
-                            <p className="text-[10px] text-gray-400">What the mechanic earns (90%)</p>
+                            <p className="text-sm font-medium text-gray-700">
+                              Provider Fee
+                            </p>
+                            <p className="text-[10px] text-gray-400">
+                              What the mechanic earns (90%)
+                            </p>
                           </div>
                         </div>
-                        <span className="text-sm font-bold text-emerald-600">{formatCurrency(payment.providerFee)}</span>
+                        <span className="text-sm font-bold text-emerald-600">
+                          {formatCurrency(payment.providerFee)}
+                        </span>
                       </div>
                       <div className="w-full bg-gray-100 rounded-full h-2">
                         <div
@@ -314,7 +352,9 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
                           style={{ width: `${providerPercent}%` }}
                         />
                       </div>
-                      <p className="text-[10px] text-gray-400 text-right">{providerPercent}% of total</p>
+                      <p className="text-[10px] text-gray-400 text-right">
+                        {providerPercent}% of total
+                      </p>
                     </div>
 
                     <div className="w-full h-px bg-gray-100" />
@@ -327,11 +367,17 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
                             <MdOutlinePercent className="w-4 h-4 text-purple-600" />
                           </div>
                           <div>
-                            <p className="text-sm font-medium text-gray-700">Platform Fee</p>
-                            <p className="text-[10px] text-gray-400">Our commission (10%)</p>
+                            <p className="text-sm font-medium text-gray-700">
+                              Platform Fee
+                            </p>
+                            <p className="text-[10px] text-gray-400">
+                              Our commission (10%)
+                            </p>
                           </div>
                         </div>
-                        <span className="text-sm font-bold text-purple-600">{formatCurrency(payment.platformFee)}</span>
+                        <span className="text-sm font-bold text-purple-600">
+                          {formatCurrency(payment.platformFee)}
+                        </span>
                       </div>
                       <div className="w-full bg-gray-100 rounded-full h-2">
                         <div
@@ -339,7 +385,9 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
                           style={{ width: `${platformPercent}%` }}
                         />
                       </div>
-                      <p className="text-[10px] text-gray-400 text-right">{platformPercent}% of total</p>
+                      <p className="text-[10px] text-gray-400 text-right">
+                        {platformPercent}% of total
+                      </p>
                     </div>
                   </div>
                 </div>
@@ -355,8 +403,12 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
                         <MdOutlineSchedule className="w-4 h-4 text-blue-500" />
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-gray-900">Payment Initiated</p>
-                        <p className="text-xs text-gray-500">{formatDateTime(payment.createdAt)}</p>
+                        <p className="text-sm font-medium text-gray-900">
+                          Payment Initiated
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {formatDateTime(payment.createdAt)}
+                        </p>
                       </div>
                     </div>
 
@@ -366,8 +418,12 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
                           <MdOutlineCheckCircle className="w-4 h-4 text-emerald-500" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-gray-900">Payment Confirmed</p>
-                          <p className="text-xs text-gray-500">{formatDateTime(payment.paidAt)}</p>
+                          <p className="text-sm font-medium text-gray-900">
+                            Payment Confirmed
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            {formatDateTime(payment.paidAt)}
+                          </p>
                           <p className="text-[10px] text-emerald-600 mt-0.5">
                             Transaction completed successfully
                           </p>
@@ -379,8 +435,12 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
                           <MdOutlineHourglassEmpty className="w-4 h-4 text-amber-500" />
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-gray-900">Awaiting Confirmation</p>
-                          <p className="text-xs text-gray-500">Payment not yet completed</p>
+                          <p className="text-sm font-medium text-gray-900">
+                            Awaiting Confirmation
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            Payment not yet completed
+                          </p>
                           <p className="text-[10px] text-amber-600 mt-0.5">
                             The customer has not finalized this payment
                           </p>
@@ -394,9 +454,12 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
                       <div className="flex items-start gap-2">
                         <MdOutlineWarningAmber className="w-4 h-4 text-amber-500 flex-shrink-0 mt-0.5" />
                         <div>
-                          <p className="text-xs font-medium text-amber-800">Payment Pending</p>
+                          <p className="text-xs font-medium text-amber-800">
+                            Payment Pending
+                          </p>
                           <p className="text-[10px] text-amber-600 mt-0.5">
-                            This payment is awaiting customer action. The job will proceed once payment is confirmed.
+                            This payment is awaiting customer action. The job
+                            will proceed once payment is confirmed.
                           </p>
                         </div>
                       </div>
@@ -416,7 +479,6 @@ const PaymentRow = ({ payment, index, isExpanded, onToggle }) => {
    MAIN COMPONENT
    ═══════════════════════════════════════════════════════════════ */
 const PaymentHistory = () => {
-
   // ── State ─────────────────────────────────────────────────────
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -432,7 +494,6 @@ const PaymentHistory = () => {
   });
   const [stats, setStats] = useState({
     totalPayments: 0,
-    totalRevenue: 0,
     successfulCount: 0,
     pendingCount: 0,
   });
@@ -451,12 +512,31 @@ const PaymentHistory = () => {
     setError(null);
     try {
       const { data } = await api.get("/payments");
-      const paymentList = Array.isArray(data) ? data : data?.data ?? [];
+      console.log("[payments] raw response:", JSON.stringify(data));
+      // Accept every shape the backend might use for the list
+      const candidates = [
+        data,
+        data?.data,
+        data?.data?.payments,
+        data?.data?.items,
+        data?.data?.data,
+        data?.payments,
+        data?.items,
+      ];
+      const paymentList = (candidates.find((c) => Array.isArray(c)) ?? [])
+        .filter(Boolean)
+        .map((p) => ({
+          ...p,
+          id: String(p.id ?? p.reference ?? ""),
+          reference: String(p.reference ?? p.id ?? ""),
+          status: String(p.status ?? "").toLowerCase(),
+        }));
 
       // Filter by status if not ALL
-      const filtered = status === "ALL" 
-        ? paymentList 
-        : paymentList.filter((p) => p.status === status);
+      const filtered =
+        status === "ALL"
+          ? paymentList
+          : paymentList.filter((p) => p.status === status);
 
       // Simple client-side pagination
       const total = filtered.length;
@@ -475,15 +555,21 @@ const PaymentHistory = () => {
       // Compute stats from ALL payments
       setStats({
         totalPayments: paymentList.length,
-        totalRevenue: paymentList
-          .filter((p) => p.status === "success")
-          .reduce((sum, p) => sum + (p.totalAmount || 0), 0),
-        successfulCount: paymentList.filter((p) => p.status === "success").length,
+        successfulCount: paymentList.filter((p) => p.status === "success")
+          .length,
         pendingCount: paymentList.filter((p) => p.status === "pending").length,
       });
     } catch (err) {
       console.error("Failed to fetch payments:", err);
-      setError("Unable to load payment history. Please try again.");
+      const code = err?.response?.status;
+      const detail = err?.response?.data?.message || err?.message || "";
+      setError(
+        `Unable to load payment history${code ? ` (HTTP ${code})` : ""}${
+          detail
+            ? `: ${Array.isArray(detail) ? detail.join(". ") : detail}`
+            : ""
+        }`,
+      );
       setPayments([]);
     } finally {
       setLoading(false);
@@ -501,9 +587,9 @@ const PaymentHistory = () => {
     return payments.filter(
       (p) =>
         p.reference.toLowerCase().includes(q) ||
-        p.jobId.toLowerCase().includes(q) ||
+        (p.jobId || "").toLowerCase().includes(q) ||
         p.status.toLowerCase().includes(q) ||
-        p.id.toLowerCase().includes(q)
+        p.id.toLowerCase().includes(q),
     );
   }, [payments, searchQuery]);
 
@@ -548,7 +634,7 @@ const PaymentHistory = () => {
 
       <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
         {/* ═══ STAT CARDS ═══ */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
           <StatCard
             title="Total Payments"
             value={stats.totalPayments}
@@ -556,16 +642,6 @@ const PaymentHistory = () => {
             icon={MdOutlineReceiptLong}
             accentColor="bg-[#1C52AF]"
             delay={0}
-          />
-          <StatCard
-            title="Total Revenue"
-            value={formatCurrency(stats.totalRevenue)}
-            subtitle="Successfully processed"
-            icon={MdOutlineAttachMoney}
-            accentColor="bg-emerald-500"
-            trend="+8% from last month"
-            trendUp={true}
-            delay={100}
           />
           <StatCard
             title="Successful"
@@ -635,7 +711,8 @@ const PaymentHistory = () => {
             </div>
             <div className="flex items-center gap-2">
               <span className="text-xs text-gray-400">
-                {filteredPayments.length} result{filteredPayments.length !== 1 ? "s" : ""}
+                {filteredPayments.length} result
+                {filteredPayments.length !== 1 ? "s" : ""}
               </span>
               <button className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 bg-gray-50 border border-gray-200 rounded-lg hover:bg-gray-100 transition-colors">
                 <MdOutlineFilterList className="w-4 h-4" />
@@ -683,11 +760,21 @@ const PaymentHistory = () => {
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4"><div className="w-24 h-4 bg-gray-200 rounded" /></td>
-                      <td className="px-6 py-4"><div className="w-20 h-6 bg-gray-200 rounded-full" /></td>
-                      <td className="px-6 py-4"><div className="w-28 h-4 bg-gray-200 rounded" /></td>
-                      <td className="px-6 py-4"><div className="w-28 h-4 bg-gray-200 rounded" /></td>
-                      <td className="px-6 py-4"><div className="w-8 h-8 bg-gray-200 rounded ml-auto" /></td>
+                      <td className="px-6 py-4">
+                        <div className="w-24 h-4 bg-gray-200 rounded" />
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="w-20 h-6 bg-gray-200 rounded-full" />
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="w-28 h-4 bg-gray-200 rounded" />
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="w-28 h-4 bg-gray-200 rounded" />
+                      </td>
+                      <td className="px-6 py-4">
+                        <div className="w-8 h-8 bg-gray-200 rounded ml-auto" />
+                      </td>
                     </tr>
                   ))
                 ) : error ? (
@@ -697,7 +784,9 @@ const PaymentHistory = () => {
                         <div className="w-16 h-16 rounded-full bg-red-50 flex items-center justify-center">
                           <MdOutlineWarningAmber className="w-8 h-8 text-red-400" />
                         </div>
-                        <p className="text-sm font-medium text-gray-700">{error}</p>
+                        <p className="text-sm font-medium text-gray-700">
+                          {error}
+                        </p>
                         <button
                           onClick={() => fetchPayments(activeTab, 1)}
                           className="text-sm text-[#1C52AF] hover:underline font-medium"
@@ -741,52 +830,63 @@ const PaymentHistory = () => {
           </div>
 
           {/* ═══ PAGINATION ═══ */}
-          {!loading && !error && filteredPayments.length > 0 && pagination.totalPages > 1 && (
-            <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
-              <p className="text-xs text-gray-500">
-                Showing{" "}
-                <span className="font-medium text-gray-700">
-                  {(pagination.page - 1) * pagination.limit + 1}
-                </span>{" "}
-                to{" "}
-                <span className="font-medium text-gray-700">
-                  {Math.min(pagination.page * pagination.limit, pagination.total)}
-                </span>{" "}
-                of{" "}
-                <span className="font-medium text-gray-700">{pagination.total}</span>{" "}
-                results
-              </p>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => handlePageChange(pagination.page - 1)}
-                  disabled={pagination.page <= 1}
-                  className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                >
-                  <MdOutlineChevronLeft className="w-4 h-4" />
-                </button>
-                {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map((page) => (
+          {!loading &&
+            !error &&
+            filteredPayments.length > 0 &&
+            pagination.totalPages > 1 && (
+              <div className="px-6 py-4 border-t border-gray-100 flex items-center justify-between">
+                <p className="text-xs text-gray-500">
+                  Showing{" "}
+                  <span className="font-medium text-gray-700">
+                    {(pagination.page - 1) * pagination.limit + 1}
+                  </span>{" "}
+                  to{" "}
+                  <span className="font-medium text-gray-700">
+                    {Math.min(
+                      pagination.page * pagination.limit,
+                      pagination.total,
+                    )}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-medium text-gray-700">
+                    {pagination.total}
+                  </span>{" "}
+                  results
+                </p>
+                <div className="flex items-center gap-2">
                   <button
-                    key={page}
-                    onClick={() => handlePageChange(page)}
-                    className={`min-w-[36px] h-9 px-3 rounded-lg text-sm font-medium transition-colors ${
-                      pagination.page === page
-                        ? "bg-[#1C52AF] text-white shadow-sm"
-                        : "border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300"
-                    }`}
+                    onClick={() => handlePageChange(pagination.page - 1)}
+                    disabled={pagination.page <= 1}
+                    className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   >
-                    {page}
+                    <MdOutlineChevronLeft className="w-4 h-4" />
                   </button>
-                ))}
-                <button
-                  onClick={() => handlePageChange(pagination.page + 1)}
-                  disabled={pagination.page >= pagination.totalPages}
-                  className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                >
-                  <MdOutlineChevronRight className="w-4 h-4" />
-                </button>
+                  {Array.from(
+                    { length: pagination.totalPages },
+                    (_, i) => i + 1,
+                  ).map((page) => (
+                    <button
+                      key={page}
+                      onClick={() => handlePageChange(page)}
+                      className={`min-w-[36px] h-9 px-3 rounded-lg text-sm font-medium transition-colors ${
+                        pagination.page === page
+                          ? "bg-[#1C52AF] text-white shadow-sm"
+                          : "border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300"
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  ))}
+                  <button
+                    onClick={() => handlePageChange(pagination.page + 1)}
+                    disabled={pagination.page >= pagination.totalPages}
+                    className="p-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 hover:border-gray-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  >
+                    <MdOutlineChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@
 
 
 
+import useOnlineStatus from "../../hooks/useOnlineStatus";
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/axios";
@@ -43,6 +44,103 @@ const LAGOS_AREAS = [
   "Ikoyi","Maryland","Gbagada","Oshodi","Ikorodu","Festac"
 ];
 
+// ─── Service radius control ──────────────────────────────────────────────
+const MIN_RADIUS = 1;
+const MAX_RADIUS = 200;
+const RADIUS_PRESETS = [5, 10, 25, 50, 100];
+const clampRadius = (v) =>
+  Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, Math.round(Number(v)) || MIN_RADIUS));
+
+const RADIUS_CSS = `
+.radius-slider{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;outline:none;cursor:pointer;
+  background:linear-gradient(to right,#2563eb var(--pct),#e5e7eb var(--pct))}
+.radius-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;
+  background:#fff;border:3px solid #2563eb;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .15s}
+.radius-slider::-webkit-slider-thumb:hover{transform:scale(1.12)}
+.radius-slider::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #2563eb;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.radius-slider::-moz-range-track,.radius-slider::-moz-range-progress{background:transparent}
+.radius-slider:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(37,99,235,.25)}
+`;
+
+function RadiusControl({ value, onChange }) {
+  const has = value !== "" && value !== null && value !== undefined;
+  const current = has ? clampRadius(value) : 25;          // position shown on the slider
+  const pct = ((current - MIN_RADIUS) / (MAX_RADIUS - MIN_RADIUS)) * 100;
+  const set = (n) => onChange(clampRadius(n));
+
+  const stepBtn =
+    "w-10 h-10 shrink-0 rounded-lg border border-gray-200 bg-white text-lg font-semibold text-gray-600 " +
+    "hover:bg-gray-50 active:scale-95 transition disabled:opacity-40 disabled:cursor-not-allowed";
+
+  return (
+    <div className="space-y-3">
+      <style>{RADIUS_CSS}</style>
+      <label className="block text-[12px] font-semibold text-gray-500 uppercase tracking-wide">
+        Service Radius
+      </label>
+
+      {/* − [ 25 km ] + */}
+      <div className="flex items-center gap-2">
+        <button type="button" aria-label="Decrease radius" className={stepBtn}
+          disabled={current <= MIN_RADIUS} onClick={() => set(current - 1)}>−</button>
+        <div className="relative flex-1">
+          <input
+            type="text"
+            inputMode="numeric"
+            aria-label="Service radius in kilometres"
+            placeholder="25"
+            value={has ? value : ""}
+            onChange={(e) => {
+              const digits = e.target.value.replace(/\D/g, "").slice(0, 3);
+              onChange(digits === "" ? "" : Number(digits));
+            }}
+            onBlur={() => has && set(value)}
+            className="w-full h-10 pl-3 pr-10 text-center text-[16px] font-bold text-gray-900 bg-white border border-gray-200 rounded-lg outline-none focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10"
+          />
+          <span className="absolute text-[12px] text-gray-400 -translate-y-1/2 pointer-events-none right-3 top-1/2">km</span>
+        </div>
+        <button type="button" aria-label="Increase radius" className={stepBtn}
+          disabled={current >= MAX_RADIUS} onClick={() => set(current + 1)}>+</button>
+      </div>
+
+      {/* slider */}
+      <input
+        type="range"
+        className="radius-slider"
+        min={MIN_RADIUS}
+        max={MAX_RADIUS}
+        step={1}
+        value={current}
+        aria-label="Service radius slider"
+        style={{ "--pct": `${pct}%` }}
+        onChange={(e) => set(e.target.value)}
+      />
+      <div className="flex justify-between text-[11px] text-gray-400 -mt-1">
+        <span>{MIN_RADIUS} km</span>
+        <span>{MAX_RADIUS} km</span>
+      </div>
+
+      {/* quick picks */}
+      <div className="flex flex-wrap gap-2">
+        {RADIUS_PRESETS.map((p) => (
+          <button
+            key={p}
+            type="button"
+            onClick={() => set(p)}
+            className={`px-3 py-1.5 rounded-full text-[12px] font-semibold border transition ${
+              has && Number(value) === p
+                ? "bg-blue-600 border-blue-600 text-white"
+                : "bg-white border-gray-200 text-gray-600 hover:border-blue-300 hover:text-blue-600"
+            }`}
+          >
+            {p} km
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function ProviderSettings() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
@@ -51,7 +149,7 @@ export default function ProviderSettings() {
   const [notification, setNotification] = useState(null);
   const [activeSection, setActiveSection] = useState("personal");
   const [isOpen, setIsOpen] = useState(false);
-  const [isOnline, setIsOnline] = useState(true);
+  const [isOnline, setIsOnline] = useOnlineStatus();
   const [unsavedChanges, setUnsavedChanges] = useState(false);
   const [showUnsavedModal, setShowUnsavedModal] = useState(false);
   const [pendingSection, setPendingSection] = useState(null);
@@ -116,6 +214,12 @@ export default function ProviderSettings() {
     }
   };
 
+  // empty means "leave the saved radius alone" (never send 0)
+  const radiusPayload = () =>
+    locationForm.serviceRadius === "" || locationForm.serviceRadius == null
+      ? undefined
+      : clampRadius(locationForm.serviceRadius);
+
   const showNotification = (type, message) => {
     setNotification({ type, message });
     setTimeout(() => setNotification(null), 4000);
@@ -150,8 +254,7 @@ export default function ProviderSettings() {
     try {
       setSaving(true);
       await api.put("/users/profile", {
-        firstName: personalForm.firstName,
-        lastName: personalForm.lastName,
+        // Name and email are locked – only phone and address can be changed
         phoneNumber: personalForm.phoneNumber,
         address: personalForm.address,
       });
@@ -174,7 +277,7 @@ export default function ProviderSettings() {
         primarySpecialization: businessForm.primarySpecialization,
         serviceAreas: areasForm,
         secondarySpecializations: businessForm.secondarySpecializations,
-        serviceRadius: parseInt(locationForm.serviceRadius) || 0,
+        serviceRadius: radiusPayload(),
         yearsInBusiness: parseInt(businessForm.yearsInBusiness) || 0,
         businessHours: hoursForm,
         businessPhoneNumber: businessForm.businessPhoneNumber,
@@ -200,11 +303,27 @@ export default function ProviderSettings() {
   const saveLocation = async () => {
     try {
       setSaving(true);
+      const radius = radiusPayload();
       await api.put("/provider/location", {
         city: locationForm.city,
         state: locationForm.state,
-        serviceRadius: parseInt(locationForm.serviceRadius) || 0,
+        serviceRadius: radius,
       });
+
+      // Some backends keep the radius with the professional details instead.
+      // If it did not stick, save it there too so the change is not lost.
+      if (radius !== undefined) {
+        const check = await api.get("/provider/profile");
+        if (Number(check.data?.serviceRadius) !== radius) {
+          await api.put("/provider/onboarding/professional-details", {
+            ...businessForm,
+            businessHours: hoursForm,
+            yearsOfExperience: parseInt(businessForm.yearsOfExperience) || 0,
+            yearsInBusiness: parseInt(businessForm.yearsInBusiness) || 0,
+            serviceRadius: radius,
+          });
+        }
+      }
       showNotification("success", "Location saved");
       setUnsavedChanges(false);
       fetchProfile();
@@ -238,7 +357,7 @@ export default function ProviderSettings() {
         businessHours: hoursForm,
         yearsOfExperience: parseInt(businessForm.yearsOfExperience) || 0,
         yearsInBusiness: parseInt(businessForm.yearsInBusiness) || 0,
-        serviceRadius: parseInt(locationForm.serviceRadius) || 0,
+        serviceRadius: radiusPayload(),
       });
       showNotification("success", "Business hours saved");
       setUnsavedChanges(false);
@@ -395,8 +514,8 @@ export default function ProviderSettings() {
                     setUnsaved={setUnsavedChanges}
                   >
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <FormField label="First Name" value={personalForm.firstName} onChange={v => { setPersonalForm(f => ({...f, firstName: v})); setUnsavedChanges(true); }} />
-                      <FormField label="Last Name" value={personalForm.lastName} onChange={v => { setPersonalForm(f => ({...f, lastName: v})); setUnsavedChanges(true); }} />
+                      <FormField label="First Name" value={personalForm.firstName} onChange={() => {}} disabled />
+                      <FormField label="Last Name" value={personalForm.lastName} onChange={() => {}} disabled />
                     </div>
                     <FormField label="Email" type="email" value={personalForm.email} onChange={v => { setPersonalForm(f => ({...f, email: v})); setUnsavedChanges(true); }} disabled />
                     <FormField label="Phone Number" type="tel" value={personalForm.phoneNumber} onChange={v => { setPersonalForm(f => ({...f, phoneNumber: v})); setUnsavedChanges(true); }} />
@@ -551,29 +670,10 @@ export default function ProviderSettings() {
                       <FormField label="State" value={locationForm.state} onChange={v => { setLocationForm(f => ({...f, state: v})); setUnsavedChanges(true); }} />
                     </div>
 
-                    <div className="space-y-1.5">
-                      <label className="block text-[12px] font-semibold text-gray-500 uppercase tracking-wide">Service Radius</label>
-                      <div className="flex items-center gap-4">
-                        <input
-                          type="range"
-                          min="5"
-                          max="100"
-                          value={locationForm.serviceRadius || 25}
-                          onChange={e => { setLocationForm(f => ({...f, serviceRadius: e.target.value})); setUnsavedChanges(true); }}
-                          className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
-                        />
-                        <div className="w-20 text-center">
-                          <span className="text-[18px] font-bold text-gray-900">{locationForm.serviceRadius || 25}</span>
-                          <span className="text-[12px] text-gray-400 ml-1">km</span>
-                        </div>
-                      </div>
-                      <div className="h-2 bg-gray-100 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-blue-600 rounded-full transition-all"
-                          style={{ width: `${((locationForm.serviceRadius || 25) / 100) * 100}%` }}
-                        />
-                      </div>
-                    </div>
+                    <RadiusControl
+                      value={locationForm.serviceRadius}
+                      onChange={(v) => { setLocationForm(f => ({ ...f, serviceRadius: v })); setUnsavedChanges(true); }}
+                    />
 
                     {/* Visual radius indicator */}
                     <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">

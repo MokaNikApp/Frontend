@@ -1,5 +1,6 @@
 
 
+import useOnlineStatus from "../../hooks/useOnlineStatus";
 import React, { useState, useEffect } from 'react';
 import {
   ClipboardList, CheckCircle2, Clock, DollarSign,
@@ -10,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
 import Sidebar from "../../components/Mec-Dashboard/Sidebar";
 import Topbar from "../../components/Mec-Dashboard/Topbar";
+import OnboardingBanner from "../../components/Mec-Dashboard/OnboardingBanner";
 
 // ─── Stat Card ────────────────────────────────────────────────────────────────
 const StatCard = ({ icon: Icon, label, value, change, changeType, iconBg }) => (
@@ -126,7 +128,7 @@ const ProviderDashboard = () => {
   const [error, setError]           = useState(null);
   const [showAll, setShowAll]       = useState(false);
   const [isOpen, setIsOpen]         = useState(false);
-  const [isOnline, setIsOnline]     = useState(true);
+  const [isOnline, setIsOnline] = useOnlineStatus();
 
   const PREVIEW = 3;
 
@@ -210,6 +212,9 @@ const ProviderDashboard = () => {
         {/* ── Scrollable page ────────────────────────────────────────── */}
         <main className="flex-1 overflow-y-auto">
           <div className="px-4 py-5 sm:px-6 sm:py-7 lg:px-10 lg:py-10 max-w-7xl mx-auto w-full">
+
+            {/* ── Onboarding progress (hidden once approved) ─────────── */}
+            <OnboardingBanner />
 
             {/* ── Header ─────────────────────────────────────────────── */}
             <div className="mb-5 sm:mb-8">

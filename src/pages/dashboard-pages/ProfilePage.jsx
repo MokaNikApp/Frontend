@@ -1,7 +1,3 @@
-
-
-
-
 import React, { useState } from "react";
 import Navbar from "../../components/dashboard-comopnents/Navbar";
 import Sidebar from "../../components/dashboard-comopnents/Sidebar";
@@ -12,7 +8,6 @@ const ProfilePage = () => {
 
   return (
     <div className="bg-gray-50 min-h-screen overflow-x-hidden">
-      
       {/* Sidebar */}
       <div
         className={`
@@ -35,7 +30,6 @@ const ProfilePage = () => {
 
       {/* Main Content */}
       <div className="flex flex-col min-h-screen lg:ml-64 min-w-0">
-        
         {/* Navbar */}
         <Navbar toggleSidebar={() => setOpenSidebar(!openSidebar)} />
 
@@ -43,7 +37,6 @@ const ProfilePage = () => {
         <main className="flex-1 p-4 sm:p-6 overflow-y-auto">
           <ProfileSettings />
         </main>
-
       </div>
     </div>
   );

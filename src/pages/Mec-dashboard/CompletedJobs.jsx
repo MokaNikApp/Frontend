@@ -1,5 +1,6 @@
 
 
+import useOnlineStatus from "../../hooks/useOnlineStatus";
 import React, { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -51,7 +52,7 @@ function StarRating({ rating }) {
 export default function CompletedJobs() {
   const queryClient = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
-  const [isOnline, setIsOnline] = useState(true);
+  const [isOnline, setIsOnline] = useOnlineStatus({ sync: false });
   const [currentPage, setCurrentPage] = useState(1);
   const [showFilterMenu, setShowFilterMenu] = useState(false);
   const [activeFilter, setActiveFilter] = useState("All Services");
@@ -97,6 +98,8 @@ export default function CompletedJobs() {
     queryKey: ["jobsCompleted", currentPage],
     queryFn: async () => {
       const res = await api.get(`/jobs/status/COMPLETED?page=${currentPage}&limit=10`);
+      console.log("[Mechanic Completed] raw response:", res.data);
+      console.log("[Mechanic Completed] Job IDs:", (res.data?.data || []).map((j) => j.id));
       return res.data;
     },
     keepPreviousData: true,
