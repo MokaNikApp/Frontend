@@ -551,6 +551,7 @@
 //   );
 // }
 
+import useOnlineStatus from "../../hooks/useOnlineStatus";
 import { useState, useEffect, useCallback } from "react";
 import { FiAlertTriangle, FiX, FiClock, FiMail, FiUser } from "react-icons/fi";
 import { MdOutlineDirectionsCar } from "react-icons/md";
@@ -621,7 +622,7 @@ const estimateProgress = (job) => {
 export default function JobRequests() {
   const [activeTab, setActiveTab] = useState(0);
   const [isOpen, setIsOpen] = useState(false);
-  const [isOnline, setIsOnline] = useState(true);
+  const [isOnline, setIsOnline] = useOnlineStatus();
 
   const [jobsByTab, setJobsByTab] = useState({
     incoming: [],

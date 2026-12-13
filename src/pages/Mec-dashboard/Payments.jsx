@@ -1,4 +1,5 @@
 
+import useOnlineStatus from "../../hooks/useOnlineStatus";
 import { useState, useRef, useEffect } from "react";
 import Sidebar from "../../components/Mec-Dashboard/Sidebar";
 import Topbar from "../../components/Mec-Dashboard/Topbar";
@@ -479,7 +480,7 @@ const TABS = [
 export default function PaymentDashboard() {
   const [tab, setTab] = useState("account");
   const [isOpen, setIsOpen] = useState(false);
-  const [isOnline, setIsOnline] = useState(true);
+  const [isOnline, setIsOnline] = useOnlineStatus();
 
   return (
     <div className="flex h-screen overflow-hidden bg-slate-100">

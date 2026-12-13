@@ -10,6 +10,7 @@ import {
   HiCalendar,
 } from "react-icons/hi";
 import api from "../../api/axios";
+import ProviderAvatar from "../common/ProviderAvatar";
 
 /* ═══════════════════════════════════════════════════════════════
    SUCCESS RECEIPT
@@ -231,12 +232,7 @@ function SuccessReceipt({
             className="pr-rise w-full mt-6 rounded-2xl border border-gray-100 bg-gray-50 p-4 text-left flex items-center gap-3"
             style={{ animationDelay: ".45s" }}
           >
-            <div
-              className="w-11 h-11 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0"
-              style={{ background: BRAND }}
-            >
-              {initials || "M"}
-            </div>
+            <ProviderAvatar provider={provider} tone="brand" fallback="M" className="w-11 h-11 text-sm" />
             <div className="min-w-0">
               <p className="text-sm font-bold text-gray-900 truncate">
                 {job.title || "Your service"}

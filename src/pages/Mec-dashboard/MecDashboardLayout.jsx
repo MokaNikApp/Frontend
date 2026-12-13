@@ -1,3 +1,4 @@
+import useOnlineStatus from "../../hooks/useOnlineStatus";
 import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "../../components/Mec-Dashboard/Sidebar";
@@ -5,7 +6,7 @@ import Topbar from "../../components/Mec-Dashboard/Topbar";
 
 export default function MecDashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [isOnline, setIsOnline] = useState(true);
+  const [isOnline, setIsOnline] = useOnlineStatus();
 
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50">

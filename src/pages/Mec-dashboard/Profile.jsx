@@ -923,7 +923,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import api from '../../api/axios';
+import useOnlineStatus from '../../hooks/useOnlineStatus';
+import useProviderAvatar from '../../hooks/useProviderAvatar';
 import Sidebar from "../../components/Mec-Dashboard/Sidebar";
 import Topbar from "../../components/Mec-Dashboard/Topbar";
 import { 
@@ -976,7 +979,12 @@ export default function ProviderProfile() {
   const [activeTab, setActiveTab] = useState('overview');
   const [notification, setNotification] = useState(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [isOnline, setIsOnline] = useState(true);
+  const [isOnline, setIsOnline] = useOnlineStatus();
+
+  const queryClient = useQueryClient();
+  // picture saved on the profile, else the photo uploaded during onboarding
+  const { avatarUrl } = useProviderAvatar();
+  const [avatarBroken, setAvatarBroken] = useState(null);
 
   useEffect(() => {
     fetchProfile();
@@ -1054,27 +1062,6 @@ export default function ProviderProfile() {
       fetchProfile();
     } catch (error) {
       showNotification('error', error.response?.data?.message || 'Update failed');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleImageUpload = async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-
-    const formData = new FormData();
-    formData.append('profileImage', file);
-
-    try {
-      setSaving(true);
-      await api.patch('/provider/profile/image', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-      showNotification('success', 'Profile image updated');
-      fetchProfile();
-    } catch (error) {
-      showNotification('error', 'Failed to upload image');
     } finally {
       setSaving(false);
     }
@@ -1177,16 +1164,12 @@ export default function ProviderProfile() {
                     {/* Avatar */}
                     <div className="relative group flex-shrink-0">
                       <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-white border-4 border-white shadow-lg flex items-center justify-center text-3xl font-bold text-blue-900 overflow-hidden">
-                        {user.profileImage ? (
-                          <img src={user.profileImage} alt="" className="w-full h-full object-cover" />
+                        {avatarUrl && avatarBroken !== avatarUrl ? (
+                          <img src={avatarUrl} alt="" className="w-full h-full object-cover" onError={() => setAvatarBroken(avatarUrl)} />
                         ) : (
                           initials
                         )}
                       </div>
-                      <label className="absolute -bottom-1.5 -right-1.5 w-8 h-8 bg-blue-600 text-white rounded-lg flex items-center justify-center cursor-pointer shadow-md hover:scale-110 transition-transform">
-                        <Camera className="w-4 h-4" />
-                        <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
-                      </label>
                     </div>
 
                     {/* Info */}

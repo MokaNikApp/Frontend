@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/axios";
+import ProviderAvatar from "../common/ProviderAvatar";
 import {
   MdOutlineBuild,
   MdOutlineAttachMoney,
@@ -263,10 +264,7 @@ const ServiceRow = ({ job, index }) => {
       <td className="px-6 py-4">
         {job.provider?.firstName ? (
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full bg-gray-200 flex items-center justify-center text-[10px] font-bold text-gray-600">
-              {job.provider.firstName[0]}
-              {job.provider.lastName?.[0] || ""}
-            </div>
+            <ProviderAvatar provider={job.provider} tone="gray" className="w-6 h-6 text-[10px]" />
             <span className="text-sm text-gray-700">
               {job.provider.firstName} {job.provider.lastName}
             </span>

@@ -40,6 +40,7 @@ import {
 } from "react-icons/hi";
 import { useQueryClient } from "@tanstack/react-query";
 import api from "../../api/axios";
+import ProviderAvatar from "../common/ProviderAvatar";
 import PayMethodSheet from "../wallet/PayMethodSheet";
 import { WALLET_KEY } from "../../hooks/useWallet";
 import { newIdempotencyKey, getApiError } from "../../lib/utils/apiHelpers";
@@ -860,10 +861,7 @@ function JobDetailModal({ open, onClose, job }) {
               Service Provider
             </p>
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#1C52AF] to-blue-400 flex items-center justify-center text-white font-bold text-sm shadow-sm ring-2 ring-white shrink-0">
-                {provider.firstName?.[0]}
-                {provider.lastName?.[0]}
-              </div>
+              <ProviderAvatar provider={provider} className="w-12 h-12 text-sm" />
               <div className="min-w-0">
                 <p className="text-sm font-bold text-gray-900 truncate">
                   {provider.firstName} {provider.lastName}
@@ -1080,10 +1078,7 @@ function ServiceCard({
         <div className="px-4 sm:px-6 pb-3 sm:pb-4">
           {provider.id ? (
             <div className="flex items-center gap-3 bg-gray-50/60 rounded-xl px-3 py-2.5 sm:px-4 sm:py-3 border border-gray-100">
-              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-[#1C52AF] to-blue-400 flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-sm ring-2 ring-white shrink-0">
-                {provider.firstName?.[0]}
-                {provider.lastName?.[0]}
-              </div>
+              <ProviderAvatar provider={provider} className="w-9 h-9 sm:w-11 sm:h-11 text-xs sm:text-sm" />
               <div className="min-w-0 flex-1">
                 <p className="text-[10px] text-gray-400 uppercase tracking-wider font-medium">
                   Service Provider

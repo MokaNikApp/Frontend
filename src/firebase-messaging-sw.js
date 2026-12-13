@@ -30,6 +30,9 @@ registerRoute(({ request }) => request.destination === "font" || request.destina
 try {
   const messaging = getMessaging(initializeApp(firebaseConfig));
   onBackgroundMessage(messaging, (payload) => {
+    // Messages that carry a `notification` block are already shown by Firebase itself;
+    // showing them again here made every push appear twice (or not at all on some devices).
+    if (payload.notification) return;
     const title = payload.notification?.title || payload.data?.title || "Mokanik";
     self.registration.showNotification(title, {
       body: payload.notification?.body || payload.data?.body || "",

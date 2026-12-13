@@ -1,3 +1,4 @@
+import useOnlineStatus from "../../hooks/useOnlineStatus";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowUpRight, Banknote, CalendarClock, Hourglass, Landmark, ReceiptText } from "lucide-react";
@@ -40,7 +41,7 @@ export default function MecWallet() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [isOpen, setIsOpen] = useState(false);
-  const [isOnline, setIsOnline] = useState(true);
+  const [isOnline, setIsOnline] = useOnlineStatus();
   const [tab, setTab] = useState("transactions");
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const { show, node: toastNode } = useToast();
